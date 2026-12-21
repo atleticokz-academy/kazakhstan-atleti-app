@@ -44,8 +44,9 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 
 ## 🌐 v56 (2026-12-21): Marketing > Galería de fotos (globo)
 - `galeria.html` = el globo, con 160 imágenes DIBUJADAS de ejemplo (sin fotos reales). `galOpen()` la abre en una capa `#galov` (fetch + srcdoc, para no pisar la caché de `index.html` en `sw.js`).
-- Si se cambia `galeria.html`, subir el número en `fetch("galeria.html?v=1")`; si no, los móviles siguen viendo la antigua.
+- Si se cambia `galeria.html`, subir el número en `fetch("galeria.html?v=2")`; si no, los móviles siguen viendo la antigua.
 - `galeria.html` es pública en GitHub Pages: NO meter ahí fotos de menores. Las reales deben cargarse con sesión iniciada y autorización de imagen firmada.
+- Atrás paso a paso: foto → cuadrícula → globo → Marketing. `kzBack()` en `galeria.html`; el gesto del móvil va por `galPush()` + `popstate` en `index.html`.
 - Probado en navegador a 390x844 y 1280x800, en español y ruso. Falta iPhone real.
 
 ## 📱 v55 (publicada en `main` el 2026-12-21): interfaz móvil nueva

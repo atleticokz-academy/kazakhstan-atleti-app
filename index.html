@@ -3226,9 +3226,12 @@ function mkKpiForm(id){const o=id?{...(mk.kpi||[]).find(x=>x.id===id)}:{id:uid()
 if(typeof MKV!=="undefined"){MKICON.fotos='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M8.5 17h31M8.5 31h31M24 7c-6 5-8 11-8 17s2 12 8 17c6-5 8-11 8-17s-2-12-8-17z"/></svg>';
   MKSUB.fotos=()=>tr("Fotos de ejemplo");MKV.splice(MKV.findIndex(v=>v[0]==="cont")+1,0,["fotos","Galería de fotos","Globo de fotos por equipo y tipo"])}
 let galBack=null;
-function galClose(){const o=$("#galov");if(!o)return;o.remove();document.documentElement.style.overflow="";if(galBack&&galBack.isConnected)galBack.focus({preventScroll:true});galBack=null}
-async function galOpen(from){if($("#galov"))return;galBack=from||null;const o=document.createElement("div");o.id="galov";o.setAttribute("role","dialog");o.setAttribute("aria-label",tr("Galería de fotos"));document.body.appendChild(o);document.documentElement.style.overflow="hidden";
-  try{let h=window.KZ_GAL;if(!h){const r=await fetch("galeria.html?v=1");if(!r.ok)throw 0;h=await r.text()}if(!o.isConnected)return;
+function galClose(){const o=$("#galov");if(!o)return;o.remove();document.documentElement.style.overflow="";if(galBack&&galBack.isConnected)galBack.focus({preventScroll:true});galBack=null;if(history.state&&history.state.gal)history.back()}
+// el gesto o botón «atrás» del móvil retrocede un paso dentro de la galería y, si ya está en el globo, la cierra
+const galPush=()=>{try{history.pushState({gal:1},"")}catch(_){}};
+addEventListener("popstate",()=>{const f=$("#galov iframe");if(!$("#galov"))return;let r=false;try{r=f.contentWindow.kzBack()}catch(_){}if(r)galPush();else galClose()});
+async function galOpen(from){if($("#galov"))return;galBack=from||null;const o=document.createElement("div");o.id="galov";o.setAttribute("role","dialog");o.setAttribute("aria-label",tr("Galería de fotos"));document.body.appendChild(o);document.documentElement.style.overflow="hidden";galPush();
+  try{let h=window.KZ_GAL;if(!h){const r=await fetch("galeria.html?v=2");if(!r.ok)throw 0;h=await r.text()}if(!o.isConnected)return;
     const f=document.createElement("iframe");f.title=tr("Galería de fotos");f.srcdoc=h.replace("<script>",'<script>window.KZ_LANG='+JSON.stringify(LANG)+';</'+'script><script>');f.onload=()=>{try{f.contentWindow.focus()}catch(_){}};o.appendChild(f)}
   catch(_){galClose();toast(tr("No se pudo abrir la galería. Comprueba la conexión."))}}
 addEventListener("message",e=>{const f=$("#galov iframe");if(e.data==="kz-gal-close"&&f&&e.source===f.contentWindow)galClose()});

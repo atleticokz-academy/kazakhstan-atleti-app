@@ -6,7 +6,7 @@ header,footer,nav,button,section{display:flex;align-items:center;gap:8px}header,
 button,select{background:#ffffff10;color:white;border:1px solid #ffffff24;border-radius:15px;min-height:46px;min-width:46px;font:600 14px system-ui;justify-content:center;cursor:pointer}select,footer button{flex:1;padding:0 8px}option{color:#15204a}header button:hover,button[aria-pressed=true]{background:white;color:#282a6f}#random{background:#e8151e;color:white}svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid #79dfff;outline-offset:2px}main{flex:1;min-height:0;position:relative;background:radial-gradient(closest-side,#283e79,transparent);margin:0 -14px}canvas,#list{width:100%;height:100%;display:block;touch-action:none}canvas{-webkit-mask-image:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent)}#list{touch-action:auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-content:start;grid-auto-rows:max-content;padding:16px;gap:12px}#list button{display:block;overflow:hidden;padding:0 0 9px}i{display:block;aspect-ratio:3/4;background-size:600% 400%;margin-bottom:7px}
 #caption,#empty{text-align:center}#caption{min-height:51px;font-size:14px;color:#cad6fa}b{display:block;color:white;font-size:17px}#empty{position:absolute;inset:30% 0 auto}#empty button{margin:12px auto;padding:10px}footer{margin-top:9px}
-dialog{background:#060a1b;color:white;border:none;width:100%;height:100%;max-width:none;max-height:none;touch-action:none;text-align:center;padding:0}dialog[open]{display:grid;place-content:center}dialog i{width:min(100vw,67dvh)}#close{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));background:#080e29;color:white}[hidden]{display:none!important}
+dialog{background:#060a1b;color:white;border:none;width:100%;height:100%;max-width:none;max-height:none;touch-action:none;text-align:center;padding:0}dialog[open]{display:grid;place-content:center}dialog i{width:min(100vw,67dvh)}#close{position:absolute;left:14px;top:max(13px,env(safe-area-inset-top));background:#080e29;color:white}[hidden]{display:none!important}
 </style>
 <header><button id="exit" aria-label="Volver a Marketing" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div style="flex:1"><h1>Galería</h1><small id="count"></small></div><nav>
 <button id="sphere" aria-label="Globo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="5" ry="10"/><path d="M2 12H22M4 6H20M4 18H20"/></svg></button>
@@ -15,7 +15,7 @@ dialog{background:#060a1b;color:white;border:none;width:100%;height:100%;max-wid
 <div id="caption" aria-live="polite"></div>
 <section><select id="team" aria-label="Equipo"><option value="">Equipos</option></select><select id="kind" aria-label="Tipo"><option value="">Tipos</option></select></section>
 <footer><button id="back">Volver al globo</button><button id="random"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Sorpréndeme</button></footer>
-<dialog id="photo" aria-label="Foto abierta"><button id="close" aria-label="Cerrar foto"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><i></i><div aria-live="polite"></div></dialog>
+<dialog id="photo" aria-label="Foto abierta"><button id="close" aria-label="Cerrar foto"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><i></i><div aria-live="polite"></div></dialog>
 <script>
 'use strict'
 const $=s=>document.querySelector('#'+s), canvas=$('view'), photo=$('photo'), team=$('team'),kind=$('kind'),list=$('list')
@@ -26,8 +26,11 @@ if(li>=0){document.documentElement.lang=window.KZ_LANG
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.nodeValue.trim();if(DIC[k])n.nodeValue=tt(k)}
  document.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',tt(e.getAttribute('aria-label'))))}
 const inApp=window.parent!==window,leave=()=>window.parent.postMessage('kz-gal-close','*')
-$('exit').hidden=!inApp;$('exit').onclick=leave
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inApp&&!photo.open)leave()})
+/* atrás, paso a paso: foto → cuadrícula → globo → Marketing. Devuelve false si ya no queda nada que cerrar aquí */
+window.kzBack=()=>{if(photo.open){photo.close();return true}if(flat&&!listing){back();return true}return false}
+const goBack=()=>{if(!kzBack()&&inApp)leave()}
+$('exit').hidden=!inApp;$('exit').onclick=goBack
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!photo.open)goBack()})
 const types=['Partido','Entreno','Viaje','Evento'],teams=['2012','2013','2014','2015']
 for(const [el,values] of [[team,teams],[kind,types]])for(const v of values)el.add(new Option(tt(v),v))
 const atlas=document.createElement('canvas'),c=atlas.getContext('2d'),tau=Math.PI*2
@@ -94,7 +97,7 @@ function move(goal,ms=900,spin=false){
 function ui(){
  canvas.hidden=listing;list.hidden=!listing;$('empty').hidden=!!items.length
  $('count').textContent=items.length+' '+tt('fotos')+' · '+tt('Datos de ejemplo')
- $('back').hidden=listing||!flat;$('random').disabled=!items.length
+ $('back').hidden=listing||!flat;$('exit').setAttribute('aria-label',tt(flat&&!listing?'Volver al globo':'Volver a Marketing'));$('random').disabled=!items.length
  $('sphere').disabled=!ready
  $('sphere').setAttribute('aria-pressed',!listing);$('tiles').setAttribute('aria-pressed',listing)
  $('caption').hidden=listing||!items.length
@@ -128,8 +131,9 @@ team.onchange=kind.onchange=filter;$('reset').onclick=()=>{team.value=kind.value
 $('tiles').onclick=()=>mode(true);$('sphere').onclick=()=>mode(false);$('back').onclick=back;$('random').onclick=surprise
 $('close').onclick=()=>photo.close()
 let startY
-photo.onpointerdown=e=>{startY=e.clientY;photo.setPointerCapture(e.pointerId)}
-photo.onpointerup=e=>{if(e.clientY-startY>60)photo.close()}
+// sin capturar el dedo sobre el botón: si no, el clic no le llega y la foto no se cierra
+photo.onpointerdown=e=>{startY=null;if(e.target.closest('button'))return;startY=e.clientY;photo.setPointerCapture(e.pointerId)}
+photo.onpointerup=e=>{if(startY!=null&&e.clientY-startY>60)photo.close()}
 canvas.onwebglcontextlost=e=>{e.preventDefault();ready=false;mode(true)}
 canvas.onwebglcontextrestored=()=>{init();clampTexture();mode(!ready)}
 filter()
