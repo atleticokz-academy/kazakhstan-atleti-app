@@ -52,6 +52,11 @@ service cloud.firestore {
         && (request.resource.data.get('_del', false) != true || esDireccion());
       allow delete: if esDireccion();
     }
+    // Lista básica de la plantilla (nombre, equipo, puesto y dorsal): la lee todo el staff; la mantienen quienes editan fichas.
+    match /basicos/{id} {
+      allow read: if esStaff();
+      allow write: if esDireccion() || tiene('scouting') || tiene('tecnico');
+    }
     // Entrenamientos, asistencia y minutos: Dirección, Cuerpo técnico y quien tenga ese permiso. Editan Dirección y Cuerpo técnico.
     // (El calendario oficial de partidos y el planificador de eventos no están aquí: van dentro de la app.)
     match /events/{id} {

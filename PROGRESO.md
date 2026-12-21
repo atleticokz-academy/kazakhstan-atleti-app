@@ -42,6 +42,11 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## 🛠️ v57 (rama `arreglos-revision`, SIN publicar): 3 fallos
+- **Lista básica** `basicos/lista` (nombre, equipo, puesto, dorsal): Médica, Almacén y Marketing la reciben en `players` porque no pueden leer las fichas. La actualiza sola `basPush()` desde aparatos de Dirección, Scouting o Cuerpo técnico. **Hay que pegar `firestore.rules` en Firebase** (bloque `/basicos`) y que Dirección abra la app una vez.
+- **Un solo calendario**: `trainingsOn()` une el horario de campos con las sesiones (`evs`). Si la hora no cuadra, sale en Choques. La sesión nueva coge hora y campo del horario.
+- **Convocatoria**: `convSt()` marca a los no disponibles (sin diagnóstico) y pregunta antes de convocarlos.
+
 ## 🌐 v56 (2026-12-21): Marketing > Galería de fotos (globo)
 - `galeria.html` = el globo, con 160 imágenes DIBUJADAS de ejemplo (sin fotos reales). `galOpen()` la abre en una capa `#galov` (fetch + srcdoc, para no pisar la caché de `index.html` en `sw.js`).
 - Si se cambia `galeria.html`, subir el número en `fetch("galeria.html?v=2")`; si no, los móviles siguen viendo la antigua.
