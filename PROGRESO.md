@@ -1,6 +1,6 @@
 # PROGRESO · nota de relevo
 
-**Última actualización:** 2026-11-17 · **Por:** Claude Code
+**Última actualización:** 2026-12-21 · **Por:** Claude Code
 
 ## 🎯 Objetivo actual
 Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Marketing es interno: NO familias, matrículas ni CRM.
@@ -41,6 +41,13 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Enlaces** (Drive, YouTube, Forms…) en eventos y tareas: campo `links:[{n,u}]`.
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
+
+## 📱 v55 (rama `interfaz-movil`, SIN PUBLICAR): interfaz móvil nueva
+- Solo afecta a `body.mob`. Cabecera con «Atlético Kazakhstan» y pastilla de usuario (`#ubtn`); el panel es `acctMenu()` (`.um2`) con perfil, notificaciones, idioma, versión, manual y cerrar sesión. En móvil la campana y los idiomas ya no salen en la cabecera: el número de avisos va en la pastilla (`data-n`).
+- Menú inferior deslizable con iconos de color (`.tc`, script justo después de `</header>`) y cuadro activo `#tabmark` (`tabMark()`, al final de `render()`).
+- Corregido: las pestañas de Médica (`.cxseg`) ensanchaban la página en móvil.
+- Probar sin datos reales: desde esta carpeta, `node ../herramientas/crear-app-prueba.js` y abrir `../muestras/app-prueba/index.html`.
+- Probado a 390x844 y 375x667 en navegador, y cabecera de ordenador a 1280. Falta iPhone real y con sesión real.
 
 ## 💬 v52 (Claude, hilo de la app)
 - En pantallas anchas, fuera de la pestaña Chat, el chat sale como barra lateral a la izquierda (`#chdock`, código «CHAT EN BARRA LATERAL»). Se pliega con ⟨; si no cabe, botón 💬 abajo a la izquierda que la abre por encima. En móvil no cambia nada.
