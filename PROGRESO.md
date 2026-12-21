@@ -42,6 +42,12 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## 🌐 v56 (2026-12-21): Marketing > Galería de fotos (globo)
+- `galeria.html` = el globo, con 160 imágenes DIBUJADAS de ejemplo (sin fotos reales). `galOpen()` la abre en una capa `#galov` (fetch + srcdoc, para no pisar la caché de `index.html` en `sw.js`).
+- Si se cambia `galeria.html`, subir el número en `fetch("galeria.html?v=1")`; si no, los móviles siguen viendo la antigua.
+- `galeria.html` es pública en GitHub Pages: NO meter ahí fotos de menores. Las reales deben cargarse con sesión iniciada y autorización de imagen firmada.
+- Probado en navegador a 390x844 y 1280x800, en español y ruso. Falta iPhone real.
+
 ## 📱 v55 (publicada en `main` el 2026-12-21): interfaz móvil nueva
 - Solo afecta a `body.mob`. Cabecera con «Atlético Kazakhstan» y pastilla de usuario (`#ubtn`); el panel es `acctMenu()` (`.um2`) con perfil, notificaciones, idioma, versión, manual y cerrar sesión. En móvil la campana y los idiomas ya no salen en la cabecera: el número de avisos va en la pastilla (`data-n`).
 - Menú inferior deslizable con iconos de color (`.tc`, script justo después de `</header>`) y cuadro activo `#tabmark` (`tabMark()`, al final de `render()`).

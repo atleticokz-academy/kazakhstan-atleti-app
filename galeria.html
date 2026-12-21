@@ -1,0 +1,225 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galería · Atlético Kazakhstan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#151d50,#080e29);color:white;font:15px system-ui;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+header,footer,nav,button,section{display:flex;align-items:center;gap:8px}header,footer,section{width:min(100%,620px);margin:auto;justify-content:space-between}h1{font-size:26px;margin:0}small{color:#bdcbee;font-size:12px}
+button,select{background:#ffffff10;color:white;border:1px solid #ffffff24;border-radius:15px;min-height:46px;min-width:46px;font:600 14px system-ui;justify-content:center;cursor:pointer}select,footer button{flex:1;padding:0 8px}option{color:#15204a}header button:hover,button[aria-pressed=true]{background:white;color:#282a6f}#random{background:#e8151e;color:white}svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #79dfff;outline-offset:2px}main{flex:1;min-height:0;position:relative;background:radial-gradient(closest-side,#283e79,transparent);margin:0 -14px}canvas,#list{width:100%;height:100%;display:block;touch-action:none}canvas{-webkit-mask-image:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent);mask-image:linear-gradient(transparent,#000 28px calc(100% - 28px),transparent)}#list{touch-action:auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));align-content:start;grid-auto-rows:max-content;padding:16px;gap:12px}#list button{display:block;overflow:hidden;padding:0 0 9px}i{display:block;aspect-ratio:3/4;background-size:600% 400%;margin-bottom:7px}
+#caption,#empty{text-align:center}#caption{min-height:51px;font-size:14px;color:#cad6fa}b{display:block;color:white;font-size:17px}#empty{position:absolute;inset:30% 0 auto}#empty button{margin:12px auto;padding:10px}footer{margin-top:9px}
+dialog{background:#060a1b;color:white;border:none;width:100%;height:100%;max-width:none;max-height:none;touch-action:none;text-align:center;padding:0}dialog[open]{display:grid;place-content:center}dialog i{width:min(100vw,67dvh)}#close{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));background:#080e29;color:white}[hidden]{display:none!important}
+</style>
+<header><button id="exit" aria-label="Volver a Marketing" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div style="flex:1"><h1>Galería</h1><small id="count"></small></div><nav>
+<button id="sphere" aria-label="Globo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="5" ry="10"/><path d="M2 12H22M4 6H20M4 18H20"/></svg></button>
+<button id="tiles" aria-label="Lista"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button></nav></header>
+<main><canvas id="view" aria-label="Arrastra para girar o toca una foto"></canvas><div id="list" hidden></div><div id="empty" hidden>No hay fotos con estos filtros<button id="reset">Quitar filtros</button></div></main>
+<div id="caption" aria-live="polite"></div>
+<section><select id="team" aria-label="Equipo"><option value="">Equipos</option></select><select id="kind" aria-label="Tipo"><option value="">Tipos</option></select></section>
+<footer><button id="back">Volver al globo</button><button id="random"><svg viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Sorpréndeme</button></footer>
+<dialog id="photo" aria-label="Foto abierta"><button id="close" aria-label="Cerrar foto"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button><i></i><div aria-live="polite"></div></dialog>
+<script>
+'use strict'
+const $=s=>document.querySelector('#'+s), canvas=$('view'), photo=$('photo'), team=$('team'),kind=$('kind'),list=$('list')
+/* idiomas: la app pasa window.KZ_LANG */
+const DIC={'Galería':['Gallery','Галерея'],'fotos':['photos','фото'],'Datos de ejemplo':['Sample data','Примеры'],'Arrastra para girar · Toca para acercar':['Drag to spin · Tap to zoom in','Вращайте · Нажмите, чтобы приблизить'],'Equipos':['Teams','Команды'],'Tipos':['Types','Типы'],'Partido':['Match','Матч'],'Entreno':['Training','Тренировка'],'Viaje':['Trip','Поездка'],'Evento':['Event','Событие'],'Volver al globo':['Back to globe','К глобусу'],'Sorpréndeme':['Surprise me','Удиви меня'],'No hay fotos con estos filtros':['No photos match these filters','Нет фото с такими фильтрами'],'Quitar filtros':['Clear filters','Сбросить фильтры'],'En el círculo central':['In the centre circle','В центральном круге'],'Balón en juego':['Ball in play','Мяч в игре'],'Colores del club':['Club colours','Цвета клуба'],'Circuito de agilidad':['Agility circuit','Полоса ловкости'],'Bajo los focos':['Under the lights','Под прожекторами'],'A portería':['On goal','По воротам'],'Cumbres de Almaty':['Almaty peaks','Вершины Алматы'],'La pizarra':['The tactics board','Тактическая доска'],'Globo':['Globe','Глобус'],'Lista':['List','Список'],'Equipo':['Team','Команда'],'Tipo':['Type','Тип'],'Cerrar foto':['Close photo','Закрыть фото'],'Foto abierta':['Open photo','Открытое фото'],'Volver a Marketing':['Back to Marketing','Назад в маркетинг'],'Arrastra para girar o toca una foto':['Drag to spin or tap a photo','Вращайте или нажмите на фото']}
+const li=['en','ru'].indexOf(window.KZ_LANG),tt=x=>li>=0&&DIC[x]?DIC[x][li]:x
+if(li>=0){document.documentElement.lang=window.KZ_LANG
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.nodeValue.trim();if(DIC[k])n.nodeValue=tt(k)}
+ document.querySelectorAll('[aria-label]').forEach(e=>e.setAttribute('aria-label',tt(e.getAttribute('aria-label'))))}
+const inApp=window.parent!==window,leave=()=>window.parent.postMessage('kz-gal-close','*')
+$('exit').hidden=!inApp;$('exit').onclick=leave
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inApp&&!photo.open)leave()})
+const types=['Partido','Entreno','Viaje','Evento'],teams=['2012','2013','2014','2015']
+for(const [el,values] of [[team,teams],[kind,types]])for(const v of values)el.add(new Option(tt(v),v))
+const atlas=document.createElement('canvas'),c=atlas.getContext('2d'),tau=Math.PI*2
+atlas.width=1728;atlas.height=1536
+function disc(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,tau);c.fill()}
+function polygon(color,...points){c.fillStyle=color;c.beginPath();for(let j=0;j<points.length;j+=2)c.lineTo(points[j],points[j+1]);c.fill()}
+for(let n=0;n<24;n++){
+ c.save();c.translate(n%6*288,Math.floor(n/6)*384);c.beginPath();c.rect(0,0,288,384);c.clip()
+ const k=n%8,r=Math.floor(n/8),white='#fff9ea',ink='#10234a'
+ let g=c.createLinearGradient(0,0,0,260)
+ g.addColorStop(0,['#2786bb','#173565','#ed8051'][r]);g.addColorStop(1,['#ffe3aa','#91c8db','#ffe2ab'][r])
+ c.fillStyle=g;c.fillRect(0,0,288,384);disc(210-r*65,100,42,white)
+ for(let j=-1;j<4;j++){let x=j*103+r*26,y=115+50*Math.cos(j*7+n)
+ polygon('#466e94',x-115,255,x,y,x+109,255);polygon(white,x,y,x-46,y+62,x-12,y+40,x,y+55,x+14,y+28,x+40,y+54)}
+ polygon(ink,0,212,288,182,288,270,0,270)
+ c.fillStyle=['#138668','#267764','#789238'][r];c.fillRect(0,246,288,138)
+ for(let j=-5;j<6;j+=2)polygon('#ffffff19',144+j*28,246,172+j*28,246,224+j*80,384,144+j*80,384)
+ polygon(white,0,323,288,306,288,310,0,330)
+ if(k===0||k===7){
+ c.translate(144,192);c.rotate(.3+r*.38);c.fillStyle=[ink,'#13775b','#257daf'][r];c.fillRect(-260,-260,520,520)
+ for(let j=-5;j<=5;j+=2){c.fillStyle='#ffffff12';c.fillRect(j*55,-260,55,520)}
+ c.strokeStyle=white;c.lineWidth=5;c.strokeRect(-180,-225,360,450);c.beginPath();c.arc(0,0,86,0,tau);c.stroke();c.fillStyle=white;c.fillRect(-2,-250,5,500)
+ if(k===7)for(let j=0;j<9;j++)disc(108*Math.sin(j*4),j*39-152,14,j%2?white:'#ffb13e')
+ }
+ if(k===1){c.translate(135+r*12,232);c.rotate(r-.5);disc(0,0,115,white)
+ for(let j=0;j<5;j++){polygon(ink,-20,-113,20,-113,34,-84,0,-66,-34,-84);polygon(ink,-3,-69,3,-69,2,0,-2,0);c.rotate(tau/5)}
+ disc(0,0,38,ink)}
+ if(k===2){c.fillStyle=[ink,'#2583be',white][r];c.fillRect(0,0,288,384);for(let x=0;x<288;x+=48){c.fillStyle='#709ad137';c.fillRect(x,0,24,384)}
+ c.fillStyle=r===2?ink:white;c.textAlign='center';c.font='bold 32px sans-serif';c.fillText('ALMATY',144,96);c.font='900 184px sans-serif';c.fillText([10,7,23][r],144,278);disc(144,-36,80,c.fillStyle)}
+ if(k===3)for(let j=0;j<3;j++){c.save();c.translate(232-j*83,272+j*41);c.scale(.28+j*.36,.28+j*.36);polygon('#ff8725',-63,0,0,-159,63,0);polygon(white,-27,-91,27,-91,40,-60,-40,-60);c.restore()}
+ if(k===4){c.fillStyle=ink;c.fillRect(136,92,16,190);c.fillRect(33,50,222,108);for(let j=0;j<15;j++)disc(58+j%5*43,70+35*Math.floor(j/5),14,white)}
+ if(k===5){c.translate(25,80);c.rotate(.13);c.fillStyle=white;c.fillRect(0,0,320,12);c.fillRect(0,0,12,240);for(let j=0;j<350;j+=26){c.fillRect(j,0,2,234);if(j<=234)c.fillRect(0,j,330,2)}}
+ c.restore()
+}
+const url='url('+atlas.toDataURL()+')',names=['En el círculo central','Balón en juego','Colores del club','Circuito de agilidad','Bajo los focos','A portería','Cumbres de Almaty','La pizarra']
+const all=Array.from({length:160},(_,i)=>({i,n:(i*13+Math.floor(i/16)*5)%24,team:teams[i%4],kind:types[(i>>2)%4]}))
+function art(el,a){el.style.backgroundImage=url;el.style.backgroundPosition=a.n%6*20+'% '+Math.floor(a.n/6)*100/3+'%'}
+function label(a){return '<b>'+tt(names[a.n%8])+'</b>'+a.team+' · '+tt(a.kind)+' · '+(a.i+1)}
+let gl=canvas.getContext('webgl',{alpha:true,antialias:true}),ready=false,program,buffer,texture
+function init(){
+ if(!gl)return
+ program=gl.createProgram()
+ for(const [type,src] of [[gl.VERTEX_SHADER,`attribute vec3 p;attribute vec4 data;varying vec4 v;void main(){gl_Position=vec4(p.xy,0.,p.z);v=data;}`],[gl.FRAGMENT_SHADER,`precision highp float;varying vec4 v;uniform sampler2D tex;void main(){
+ vec2 uv=fract(v.xy);vec2 d=abs(uv-.5)*vec2(.75,1.)-vec2(.305,.43);
+ if(length(max(d,0.))>.07)discard;
+ vec3 rgb=texture2D(tex,v.xy/vec2(6.,4.)).rgb;
+ gl_FragColor=vec4(mix(rgb,vec3(1.),v.z),v.w);}`]]){
+ let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);gl.attachShader(program,sh);gl.deleteShader(sh)}
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return
+ gl.useProgram(program);buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+ for(let [key,size,offset] of [['p',3,0],['data',4,12]]){let loc=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,28,offset)}
+ texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas)
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);ready=true
+}
+init()
+function clampTexture(){if(ready)for(let key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE)}
+clampTexture()
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),mix=(x,y,t)=>x+(y-x)*t,short=x=>Math.atan2(Math.sin(x),Math.cos(x))
+let items=[],selected=null,flat=false,listing=!ready,anim=null,layout=0,vel=0,last=0,rate=0,frame,hit=[],step=1,points=new Map(),drag
+let s={yaw:0,pitch:0,t:0,x:0,y:0}
+function move(goal,ms=900,spin=false){
+ anim={from:{...s},goal:{...s,...goal},start:performance.now(),ms:reduced.matches?1:ms,spin};vel=0
+}
+function ui(){
+ canvas.hidden=listing;list.hidden=!listing;$('empty').hidden=!!items.length
+ $('count').textContent=items.length+' '+tt('fotos')+' · '+tt('Datos de ejemplo')
+ $('back').hidden=listing||!flat;$('random').disabled=!items.length
+ $('sphere').disabled=!ready
+ $('sphere').setAttribute('aria-pressed',!listing);$('tiles').setAttribute('aria-pressed',listing)
+ $('caption').hidden=listing||!items.length
+ $('caption').innerHTML=flat?label(selected):tt('Arrastra para girar · Toca para acercar')
+}
+function full(a){selected=a;art(photo.querySelector('i'),a);photo.querySelector('div').innerHTML=label(a);photo.showModal()}
+function focusCard(a,spin=false){
+ if(!a)return
+ if(listing)return full(a)
+ selected=a;flat=true
+ move({yaw:s.yaw+short(-a.lon-s.yaw)+(spin?tau:0),pitch:a.lat,t:1,x:a.x,y:a.y},spin?1450:s.t===1?290:900,spin);ui()
+}
+function back(){photo.close();flat=false;move({t:0,pitch:0},690);ui()}
+function surprise(){if(flat&&!listing&&!reduced.matches){back();anim.random=true;return}let pool=items.filter(a=>a!==selected);focusCard(pool[Math.floor(Math.random()*pool.length)]||items[0],true)}
+function filter(){
+ items=all.filter(a=>(!team.value||a.team===team.value)&&(!kind.value||a.kind===kind.value))
+ let rows=Math.max(1,Math.round(Math.sqrt(items.length/1.76))),weights=Array.from({length:rows},(_,j)=>Math.sin(Math.PI*(j+.5)/rows)),sum=weights.reduce((a,b)=>a+b,0),acc=0,index=0,cols=Math.ceil(Math.sqrt(items.length))
+ list.replaceChildren()
+ weights.forEach((w,j)=>{
+ acc+=w;let num=Math.round(acc/sum*items.length)-index
+ for(let k=0;k<num;k++){
+ let a=items[index],col=index%cols
+ a.oldLon=a.currentLon;a.oldLat=a.currentLat;a.lon=tau*(k+.5*(j%2))/num;a.lat=Math.PI*((j+.5)/rows-.5)
+ a.x=col;a.y=Math.floor(index/cols)+.5*(col%2)
+ let btn=document.createElement('button');btn.innerHTML='<i></i>'+tt(names[a.n%8])+'<br><small>'+a.team+' · '+tt(a.kind)+'</small>';art(btn.firstChild,a);btn.onclick=()=>full(a);list.append(btn);index++
+ }})
+ layout=performance.now();back()
+}
+function mode(value){listing=value;back()}
+team.onchange=kind.onchange=filter;$('reset').onclick=()=>{team.value=kind.value='';filter()}
+$('tiles').onclick=()=>mode(true);$('sphere').onclick=()=>mode(false);$('back').onclick=back;$('random').onclick=surprise
+$('close').onclick=()=>photo.close()
+let startY
+photo.onpointerdown=e=>{startY=e.clientY;photo.setPointerCapture(e.pointerId)}
+photo.onpointerup=e=>{if(e.clientY-startY>60)photo.close()}
+canvas.onwebglcontextlost=e=>{e.preventDefault();ready=false;mode(true)}
+canvas.onwebglcontextrestored=()=>{init();clampTexture();mode(!ready)}
+filter()
+if(!reduced.matches){s.yaw=-2.3;move({yaw:0},1200)}
+const vertices=new Float32Array(160*42)
+function draw(now){
+ let W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
+ if(!W||!H)return
+ if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);gl.viewport(0,0,canvas.width,canvas.height)}
+ gl.clear(gl.COLOR_BUFFER_BIT)
+ let R=Math.min(W,H)*.457,t=s.t,C=Math.cos(s.pitch),S=Math.sin(s.pitch),u=reduced.matches?1:Math.min(1,(now-layout)/540)
+ u=u*u*(3-2*u);step=Math.min(W*.48,H*.39)
+ hit=[]
+ for(let a of items){
+ let l=(a.currentLon=a.lon+short((a.oldLon??a.lon)-a.lon)*(1-u))+s.yaw
+ let b=a.currentLat=mix(a.oldLat??a.lat,a.lat,u)
+ let L=Math.sin(l),M=Math.cos(l),B=Math.sin(b),A=Math.cos(b)
+ let z=A*M*C+B*S,y=B*C-A*M*S
+ let size=R*Math.min(.55,2.08/Math.sqrt(items.length/1.76))
+ let scale=Math.max(0,1-Math.hypot(a.x-s.x,a.y-s.y))
+ let width=step*(.84+.26*scale)
+ let corners=[]
+ for(let h of [-.5,.5])for(let f of [-.5,.5]){
+ let dx=f*size,dy=h*size*4/3
+ let depth=z*R-dx*L*C+dy*(A*S-B*M*C)
+ let q=1-depth*(1-t)/(R*3.6)
+ let X=mix(R*A*L+dx*M-dy*B*L,(a.x-s.x)*step+width*f,t)
+ let Y=mix(R*y+dx*L*S+dy*(A*C+B*M*S),(a.y-s.y)*step*1.32+width*h*4/3,t)
+ corners.push([X*2/W,-Y*2/H,q,a.n%6+.5+f*.991,Math.floor(a.n/6)+.5+h*.991,t*.55*(1-scale),mix(z<.26?.22:1,1,t),X/q,Y/q])
+ }
+ hit.push({a,corners,depth:mix(z,scale,t)})
+ }
+ hit.sort((a,b)=>a.depth-b.depth)
+ let p=0
+ for(let card of hit)for(let j of [0,1,2,2,1,3])for(let k=0;k<7;k++)vertices[p++]=card.corners[j][k]
+ gl.bufferData(gl.ARRAY_BUFFER,vertices.subarray(0,p),gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,p/7)
+}
+function tick(now){
+ let dt=Math.min(.06,(now-last)/1000);last=now
+ if(ready&&!listing&&!photo.open){
+ if(dt>0)rate=rate?mix(rate,1/dt,.08):1/dt
+ if(anim){
+ let f=Math.max(0,Math.min(1,(now-anim.start)/anim.ms))
+ for(let k in s){let v=anim.spin&&k!=='yaw'?Math.max(0,(f-.4)/.6):f
+ s[k]=mix(anim.from[k],anim.goal[k],k==='yaw'?1-(1-v)**3:v*v*(3-2*v))}
+ if(f===1){let random=anim.random;anim=null;if(random)surprise()}
+ }else if(!points.size&&!flat&&!reduced.matches){s.yaw+=(vel+.066)*dt;vel*=Math.exp(-4*dt)}
+ draw(now)}
+ frame=requestAnimationFrame(tick)
+}
+document.onvisibilitychange=()=>{cancelAnimationFrame(frame);if(!document.hidden)frame=requestAnimationFrame(tick)}
+document.onvisibilitychange()
+function nearest(){return items.reduce((best,a)=>!best||Math.hypot(a.x-s.x,a.y-s.y)<Math.hypot(best.x-s.x,best.y-s.y)?a:best,null)}
+function pick(e){
+ let r=canvas.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ for(let j=hit.length-1;j>=0;j--){
+ let {a,corners:v}=hit[j],inside=false
+ for(let [m,n] of [[0,1],[1,3],[3,2],[2,0]]){
+ let A=v[m],B=v[n]
+ if((A[8]>y)!==(B[8]>y)&&x<A[7]+(B[7]-A[7])*(y-A[8])/(B[8]-A[8]))inside=!inside}
+ if(inside)return a}
+ // toque en el hueco entre fotos: la más cercana de las visibles
+ let best=null,min=60
+ for(let {a,corners:v,depth} of hit){if(!flat&&depth<.26)continue
+ let d=Math.hypot(v.reduce((q,c)=>q+c[7],0)/4-x,v.reduce((q,c)=>q+c[8],0)/4-y);if(d<min){min=d;best=a}}
+ return best
+}
+function zoom(inward){if(inward&&!flat)focusCard(hit.at(-1)?.a);else if(!inward&&flat)back()}
+canvas.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0)}
+function distance(){let [a,b]=points.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e);vel=0
+ if(points.size===1)drag={first:e,moved:false}
+ else drag.pinch=distance()
+}
+canvas.onpointermove=e=>{
+ let prev=points.get(e.pointerId);if(!prev)return
+ points.set(e.pointerId,e)
+ if(drag.pinch!=null){if(points.size===2&&Math.abs(distance()-drag.pinch)>16)zoom(distance()>drag.pinch);return}
+ if(!drag.moved&&Math.hypot(e.clientX-drag.first.clientX,e.clientY-drag.first.clientY)<8)return
+ drag.moved=true;anim=null
+ let dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY
+ if(flat){s.x-=dx/step;s.y-=dy/(step*1.32)}
+ else{s.yaw+=dx*.007;s.pitch=Math.max(-1.55,Math.min(1.55,s.pitch-dy*.007));vel=dx*7/Math.max(10,e.timeStamp-prev.timeStamp)}
+}
+canvas.onpointercancel=canvas.onpointerup=e=>{
+ if(!points.delete(e.pointerId)||points.size||drag.pinch!=null)return
+ if(drag.moved||e.type==='pointercancel'||Math.hypot(e.clientX-drag.first.clientX,e.clientY-drag.first.clientY)>=8){
+ if(flat)focusCard(nearest());else if(s.t)back();return}
+ let a=pick(e);if(a&&flat&&a===selected&&s.t>.99)full(a);else focusCard(a)
+}
+window.__globo={estado:()=>({vista:photo.open?'foto':listing?'lista':flat?'cuadrícula':'globo',t:s.t,total:items.length,i:selected?.i}),abrir:i=>focusCard(items.find(a=>a.i===i)),volver:back,sorpresa:surprise,fps:()=>Math.round(rate)}
+</script></html>

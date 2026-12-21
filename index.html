@@ -343,6 +343,8 @@ body.mob .tabs a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 body.mob .tabs a .ti{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 body.mob .tabs a.on{background:rgba(255,255,255,.14);color:#fff}
 body.mob .tabs a[href="#guia"],.tabs a[hidden]{display:none!important}
+#galov{position:fixed;inset:0;z-index:140;background:#0d1338}#galov iframe{display:block;width:100%;height:100%;border:0}
+@media (prefers-reduced-motion:no-preference){#galov{animation:galin .24s ease-out}}@keyframes galin{from{opacity:0;transform:scale(.97)}}
 /* v55 · interfaz móvil */
 .tabs .tc,.brand .bm,#tabmark,.ubtn .uch{display:none}
 body.mob .topin{padding:10px 14px}body.mob .top img[src="logo.png"]{width:38px;height:38px}
@@ -3219,6 +3221,19 @@ const MKAREA=["Marketing","Redes sociales","Captación","Patrocinio","Prensa","W
 function mkKpiForm(id){const o=id?{...(mk.kpi||[]).find(x=>x.id===id)}:{id:uid(),area:"Redes sociales",actual:0};
   cxForm(tr(id?"Objetivo":"Nuevo objetivo"),[{k:"t",l:"Objetivo",wide:1,ph:"Ej.: 10.000 seguidores en Instagram"},{k:"area",l:"Área",type:"select",opts:MKAREA},{k:"fecha",l:"Para cuándo",type:"date"},{k:"meta",l:"Meta",type:"number"},{k:"actual",l:"Cómo vamos",type:"number"},{k:"ud",l:"Unidad",ph:"Ej.: seguidores"},{k:"responsable",l:"Responsable"},{k:"revision",l:"Próxima revisión",type:"date"}],o,
     d=>{if(!d.t)return;mk.kpi=(mk.kpi||[]).filter(x=>x.id!==o.id).concat([{...o,...d}]);mkSave("kpi")},id?()=>{mk.kpi=(mk.kpi||[]).filter(x=>x.id!==id);mkSave("kpi")}:null,d=>mkValidate(d,"kpi"))}
+/* v56 · Galería de fotos en globo (galeria.html). Va en una capa propia para que los repintados de la app no la reinicien.
+   Se carga con fetch + srcdoc a propósito: un iframe con src pasaría por sw.js como navegación y machacaría la copia de index.html. */
+if(typeof MKV!=="undefined"){MKICON.fotos='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M8.5 17h31M8.5 31h31M24 7c-6 5-8 11-8 17s2 12 8 17c6-5 8-11 8-17s-2-12-8-17z"/></svg>';
+  MKSUB.fotos=()=>tr("Fotos de ejemplo");MKV.splice(MKV.findIndex(v=>v[0]==="cont")+1,0,["fotos","Galería de fotos","Globo de fotos por equipo y tipo"])}
+let galBack=null;
+function galClose(){const o=$("#galov");if(!o)return;o.remove();document.documentElement.style.overflow="";if(galBack&&galBack.isConnected)galBack.focus({preventScroll:true});galBack=null}
+async function galOpen(from){if($("#galov"))return;galBack=from||null;const o=document.createElement("div");o.id="galov";o.setAttribute("role","dialog");o.setAttribute("aria-label",tr("Galería de fotos"));document.body.appendChild(o);document.documentElement.style.overflow="hidden";
+  try{let h=window.KZ_GAL;if(!h){const r=await fetch("galeria.html?v=1");if(!r.ok)throw 0;h=await r.text()}if(!o.isConnected)return;
+    const f=document.createElement("iframe");f.title=tr("Galería de fotos");f.srcdoc=h.replace("<script>",'<script>window.KZ_LANG='+JSON.stringify(LANG)+';</'+'script><script>');f.onload=()=>{try{f.contentWindow.focus()}catch(_){}};o.appendChild(f)}
+  catch(_){galClose();toast(tr("No se pudo abrir la galería. Comprueba la conexión."))}}
+addEventListener("message",e=>{const f=$("#galov iframe");if(e.data==="kz-gal-close"&&f&&e.source===f.contentWindow)galClose()});
+addEventListener("hashchange",galClose);
+window.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest('[data-mkv="fotos"]');if(!b)return;ev.stopImmediatePropagation();galOpen(b)},true);
 if(typeof mkShell==="function"){const _mkS=mkShell;mkShell=function(v){if(v!=="kpi")return _mkS(v);const cur=MKV.find(x=>x[0]===v);
   const nav=`<div class="mkbar"><button class="mkback" data-mkv="hub">‹ <span>Marketing Hub</span></button><div class="mknav">${MKV.map(([k,t])=>`<button class="${k===v?"on":""}" data-mkv="${k}">${hex("sm",MKICON[k])}<span>${esc(tr(t))}</span></button>`).join("")}</div></div>`;
   return `<div class="mkpage">${nav}<div class="mkhead"><h1>${esc(tr(cur[1]))}</h1><p>${esc(tr(cur[2]))}</p></div><div class="mkbody">${vMkKpi()}</div></div>`}}
@@ -5072,6 +5087,7 @@ const I18F=t=>{let m;
  if((m=/^(.+?)\s+([+\-]?\d[\d.,%]*)$/.exec(t))) return tr(m[1])+" "+m[2];
  if((m=/^([+\-]?\d[\d.,%]*)\s+(.+)$/.exec(t))) return m[1]+" "+tr(m[2]);
  return t};
+Object.assign(I18N,{"Galería de fotos":{"en":"Photo gallery","ru":"Фотогалерея"},"Globo de fotos por equipo y tipo":{"en":"Photo globe by team and type","ru":"Глобус фотографий по командам и типам"},"Fotos de ejemplo":{"en":"Sample photos","ru":"Примеры фото"},"No se pudo abrir la galería. Comprueba la conexión.":{"en":"Could not open the gallery. Check your connection.","ru":"Не удалось открыть галерею. Проверьте соединение."}});
 const trCache={en:new Map(),ru:new Map()};
 
 /* ---- idiomas: se traduce la interfaz; los datos de los jugadores quedan como se escribieron ---- */
