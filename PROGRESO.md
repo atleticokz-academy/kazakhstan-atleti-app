@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 🏠 v61 (rama `mi-dia`, SIN publicar): «Mi día» y kazajo
+## 🏠 v61 (publicada en `main` el 2026-12-22): «Mi día» y kazajo
 - Inicio: `miDia()` = `miAgenda(d)` (hoy y mañana por horas) + `miPend()` (pendientes; usa `ntItems()`). Se repinta solo si cambia algo.
 - Pantalla nueva `#ajustes` (solo Dirección): usuarios, permisos y copia. `genSummary()` está ahora en Generación.
 - Kazajo (`kk`): el bloque final de `index.html` lo genera `node ../kazajo/unir.js`. NO editarlo a mano: corregir en `kazajo/unir.js` (lista C) o en `kk-N.json` y volver a ejecutarlo desde esta carpeta.
