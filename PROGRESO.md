@@ -47,7 +47,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - Calendario de Claude → `data.json` → app: `calUnir()` mezcla partido a partido; si cambió en los dos, vale la app. **Misma función en los dos repos: cambiar las dos.**
 - El calendario de Claude NO recibe lo de la app. Sitio principal para poner partidos: la app.
 - Orden al publicar: 1) pegar `firestore.rules` en Firebase (bloque nuevo `publico`), 2) subir los dos repos, 3) abrir la app con Dirección o Técnico.
-- Prueba: `muestras/calendario-prueba/` (con `#sinapp` simula que la app no responde).
+- Prueba: `muestras/calendario-prueba/` (`sin-app.html` simula que la app no responde).
 
 ## ⚽ v58 (publicada en `main` el 2026-12-21): elegir partido como en la web del calendario
 - Coordinación → Partidos → «+ Partido» abre `calMatch()`: país, club con buscador y escudo, año y letra del rival, campo o región, hora/fecha por confirmar, competición, resultado, equipación, árbitro, directo y nota. Torneo y vacaciones siguen con `calForm()`.
