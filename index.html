@@ -809,6 +809,9 @@ img.chav{object-fit:cover}
 @media(max-width:700px){.sgboard{grid-template-columns:repeat(5,78vw);scroll-snap-type:x mandatory}.sgcol{scroll-snap-align:start}}
 /* ===== INFORME RÁPIDO ===== */
 .minf b{font-size:26px}
+.mid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;margin:0 0 16px}.mid .card{margin:0;min-width:0}.mid h2 i{font-style:normal;font-size:13px;background:var(--navy);color:#fff;border-radius:99px;padding:2px 9px;vertical-align:middle}.mid h3{margin:14px 0 2px;font-size:13px;color:var(--muted)}
+.mir{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 2px;border:0;border-top:1px solid var(--line,#e6e6ee);background:none;font:inherit;text-align:left;color:inherit;cursor:pointer}.mid h2+.mir,.mid h3+.mir{border-top:0}.mir:hover b{text-decoration:underline}.mir time{flex:none;width:44px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--navy)}.mii{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:color-mix(in srgb,var(--mc) 14%,#fff)}.mit{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.mit b{font-size:14.5px;line-height:1.3}.mit small{color:var(--muted);font-size:12.5px;line-height:1.35}.mir u{flex:none;text-decoration:none;font-size:11.5px;font-weight:700;color:#b3101a;background:#fdeaea;border-radius:99px;padding:3px 8px}.mir em{flex:none;font-style:normal;color:var(--muted)}.mir.pri .mii{box-shadow:inset 0 0 0 2px var(--mc)}.mihoy{display:inline-block}.mihoy::first-letter{text-transform:uppercase}
+@media(max-width:860px){.mid{grid-template-columns:1fr;gap:12px}}body.mob .mid{grid-template-columns:1fr;gap:12px}
 .iniqs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.iniqs .avban{margin:0}
 .inchero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.incc{display:block;width:100%;text-align:left;border-left:5px solid var(--pc);margin-bottom:10px;cursor:pointer}.inch{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}.incc small{color:#667}
 .incimg{display:block;max-width:160px;max-height:110px;border-radius:8px;margin-top:8px;object-fit:cover}.incimg.big{max-width:100%;max-height:260px}
@@ -1221,7 +1224,7 @@ function logChange(id,accion){if(!db||noLog)return;const p=players[id]||{},prev=
   lastLog[id]={did,t:L&&L.did===did?L.t:now,campos,accion,ch};
   const e={t:new Date(now).toISOString(),quien:uiUser||"",pid:id,nombre:p.nombre||(prev&&prev.nombre)||"",gen:p.gen||(prev&&prev.gen)||"",accion,campos,ch};
   db.doc("log/"+did).set(e).catch(()=>{})}
-function agoTxt(t){const m=Math.round((Date.now()-new Date(t))/60000),h=Math.round(m/60),d=Math.round(h/24);const F={es:["ahora","hace %s min","hace %s h","hace %s días"],en:["just now","%s min ago","%s h ago","%s days ago"],ru:["только что","%s мин назад","%s ч назад","%s дн. назад"]}[LANG]||[];
+function agoTxt(t){const m=Math.round((Date.now()-new Date(t))/60000),h=Math.round(m/60),d=Math.round(h/24);const F={es:["ahora","hace %s min","hace %s h","hace %s días"],en:["just now","%s min ago","%s h ago","%s days ago"],ru:["только что","%s мин назад","%s ч назад","%s дн. назад"],kk:["жаңа ғана","%s мин бұрын","%s сағ бұрын","%s күн бұрын"]}[LANG]||[];
   if(m<1)return F[0];if(m<60)return F[1].replace("%s",m);if(h<24)return F[2].replace("%s",h);return d<30?F[3].replace("%s",d):new Date(t).toLocaleDateString()}
 function logLine(e){const cs=(e.campos||[]).map(k=>tr(LOGF[k]||k));return `<li><b data-noi18n>${esc(e.quien||"—")}</b> ${tr(e.accion==="creado"?"añadió a":e.accion==="eliminado"?"eliminó a":"editó a")} ${e.accion!=="eliminado"&&players[e.pid]?`<a role="button" tabindex="0" style="cursor:pointer" data-open="${esc(e.pid)}" data-noi18n>${esc(e.nombre||"—")}</a>`:`<span data-noi18n>${esc(e.nombre||"—")}</span>`}${e.gen?` <small>(${esc(e.gen)})</small>`:""}${cs.length?` <small class="lgc">· ${esc(cs.slice(0,4).join(", "))}${cs.length>4?" +"+(cs.length-4):""}</small>`:""}<time data-noi18n>${agoTxt(e.t)}</time></li>`}
 function savePlayer(id,delay=500){
@@ -1249,8 +1252,8 @@ function render(){
   if(!canSee(route)){route="inicio";if(location.hash&&location.hash!=="#inicio")history.replaceState(null,"","#inicio")}
   document.querySelectorAll("#tabs a").forEach(a=>{a.hidden=!canSee(a.getAttribute("href").slice(1))});$("#tabs").style.setProperty("--ntabs",[...document.querySelectorAll("#tabs a")].filter(a=>!a.hidden&&a.getAttribute("href")!=="#guia").length);
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(SCR.includes(route)?"campograma":route)));
-  $("#years").parentElement.style.display=["guia","exportar","medica","marketing","coordinacion","chat","almacen","residencia","avisos","incidencias"].includes(route)?"none":"";
-  const v={incidencias:vIncid,seguimiento:vSeguimiento,avisos:vAvPage,j360:v360,residencia:vResidencia,almacen:vAlmacen,medica:vMedica,marketing:vMarketing,inicio:vInicio,campograma:vCampo,jugadores:vCampo,necesidades:vCampo,generacion:vGen,mapa:vMapa,guia:vGuia,exportar:vExport,comparar:vComp,equipo:vEquipo,coordinacion:vCoordPage,chat:vChat}[route]||vInicio;
+  $("#years").parentElement.style.display=["guia","exportar","medica","marketing","coordinacion","chat","almacen","residencia","avisos","incidencias","inicio","ajustes"].includes(route)?"none":"";
+  const v={incidencias:vIncid,seguimiento:vSeguimiento,avisos:vAvPage,j360:v360,residencia:vResidencia,almacen:vAlmacen,medica:vMedica,marketing:vMarketing,inicio:vInicio,ajustes:vAjustes,campograma:vCampo,jugadores:vCampo,necesidades:vCampo,generacion:vGen,mapa:vMapa,guia:vGuia,exportar:vExport,comparar:vComp,equipo:vEquipo,coordinacion:vCoordPage,chat:vChat}[route]||vInicio;
   $("#view").innerHTML=(SCR.includes(route)?scSub():"")+v();{const on=document.querySelector(".scsub .seg a.on");if(on)on.parentElement.scrollLeft=Math.max(0,on.offsetLeft-on.parentElement.clientWidth+on.offsetWidth+8)}
   tabMark();
   if(openId) renderDrawer();
@@ -1272,10 +1275,14 @@ function vInicio(){
   const today=new Date().toISOString().slice(0,10),wk=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
   const up=allEvs().filter(e=>(e.fin||e.fecha)>=today&&evVisible(e)).sort((a,b)=>(a.fecha+a.hora)<(b.fecha+b.hora)?-1:1);
   const week=up.filter(e=>e.fecha<=wk);
-  const hi={es:"Hola",en:"Hello",ru:"Здравствуйте"}[LANG]||"Hola";
+  const hi={es:"Hola",en:"Hello",ru:"Здравствуйте",kk:"Сәлеметсіз бе"}[LANG]||"Hola";
   const card=(route,ic,t,big,lab,sub,soon)=>canSee(route)?`<a class="card ac${soon?" soon":""}" href="#${route}"><div class="ach"><span class="aci">${ic}</span><b>${t}</b>${soon?`<span class="pill grey">${tr("Próxima fase")}</span>`:""}</div><div class="acb"><b>${big}</b><span>${lab}</span></div><p class="hint">${sub}</p></a>`:"";
   const ev1=up[0];
-  return `<div class="hero"><div><h1>Kazakhstan Atlético App</h1><p class="sub" style="margin-bottom:0">${hi}, <span data-noi18n>${esc(uiUser||"")}</span> · ${uiAreas.map(a=>tr(AREAS[a].n)).join(" · ")}</p></div></div>
+  const later=up.filter(e=>e.fecha>addD(isoD(new Date()),1));
+  return `<div class="hero"><div><h1>${hi}, <span data-noi18n>${esc(String(uiUser||"").split(" ")[0])}</span></h1><p class="sub" style="margin-bottom:0"><span data-noi18n class="mihoy">${esc(fDate(isoD(new Date()),{weekday:"long",day:"numeric",month:"long"}))}</span> · ${uiAreas.map(a=>tr(AREAS[a].n)).join(" · ")}</p></div></div>
+  ${miDia()}
+  ${isAdmin()?bkWarn():""}
+  <div class="iniqs">${avBanner()}${incBanner()}</div>
   <div class="grid g4 acards">
    ${card("campograma",icn("scouting"),"Scouting",pl.length,tr("jugadores en plantilla"),`${seg.length} ${tr("en seguimiento")} · ${ya.length} ${tr("para fichar ya")}`)}
    ${card("equipo",icn("calendario"),ownsMod("equipo")?tr("Área de entrenamiento"):tr("Calendario"),week.length,tr("actividades en los próximos 7 días"),ev1?`${tr("Próximo")}: ${esc(fdate(ev1.fecha))} · <span data-noi18n>${esc(evTitle(ev1))}</span>`:tr("Sin nada programado"))}
@@ -1283,12 +1290,58 @@ function vInicio(){
    ${card("marketing",icn("marketing"),"Marketing",typeof mkCounts==="function"?mkCounts().rrss:0,tr("publicaciones en marcha"),tr("Calendario, redes, prensa, patrocinadores y captación."))}
   </div>
   <div class="grid g2" style="margin-top:16px">
-   ${canSee("equipo")?`<div class="card"><h2>${tr("Próximas actividades")}</h2>${up.length?`<ul class="lg">${up.slice(0,6).map(e=>`<li><span class="evi" style="--evc:${(EVT[e.tipo]||EVT.evento).c}">${(EVT[e.tipo]||EVT.evento).i}</span><a role="button" tabindex="0" style="cursor:pointer" ${e.ext?`data-goext="${esc(e.gen)}"`:`data-goev="${esc(e.id)}"`} data-noi18n>${esc(evTitle(e))}</a><small>(${esc(e.gen)})</small><time data-noi18n>${esc(fdate(e.fecha))} ${esc(e.hora||"")}</time></li>`).join("")}</ul>`:emptyState("calendario",tr("No hay nada programado"),tr("Cuando el cuerpo técnico añada un entrenamiento o un partido, aparecerá aquí."))}</div>`:""}
-   ${canMod("scouting")?`<div class="card actv" style="margin-top:0"><h2>Actividad reciente</h2>${actLog.length?`<ul class="lg">${actLog.slice(0,8).map(logLine).join("")}</ul>`:emptyState("notif",tr("Aún no hay actividad reciente"),tr("Aquí verás quién cambia qué y cuándo. Empieza registrando un informe o un entrenamiento."))}</div>`:""}
+   ${canSee("equipo")&&later.length?`<div class="card"><h2>${tr("Más adelante")}</h2><ul class="lg">${later.slice(0,5).map(e=>`<li><span class="evi" style="--evc:${(EVT[e.tipo]||EVT.evento).c}">${(EVT[e.tipo]||EVT.evento).i}</span><a role="button" tabindex="0" style="cursor:pointer" ${e.ext?`data-goext="${esc(e.gen)}"`:`data-goev="${esc(e.id)}"`} data-noi18n>${esc(evTitle(e))}</a><small>(${esc(e.gen)})</small><time data-noi18n>${esc(fdate(e.fecha))} ${esc(e.hora||"")}</time></li>`).join("")}</ul></div>`:""}
+   ${canMod("scouting")&&actLog.length?`<div class="card actv" style="margin-top:0"><h2>Actividad reciente</h2><ul class="lg">${actLog.slice(0,5).map(logLine).join("")}</ul></div>`:""}
   </div>
-  ${isAdmin()?bkWarn()+usersCard()+privCard():""}
-  ${canSee("campograma")?`<div style="margin-top:26px">${genSummary()}</div>`:""}`;
+  ${isAdmin()?`<a class="avban ok" href="#ajustes" style="margin-top:16px"><span>${icn("perfil",22)}</span><span><b>${tr("Usuarios y permisos")}</b><small>${tr("Dar de alta, quitar accesos y decidir qué ve cada área.")}</small></span><em>${tr("Ver")} ›</em></a>`:""}`;
 }
+/* ===== v61 · MI DÍA: lo de hoy por horas y lo que espera una acción de esta persona =====
+   La agenda sale de los datos de cada área que la persona puede ver; lo pendiente, del mismo motor que la campana. */
+let miGo=[],miMas=false,miSig="";
+const miTeams=()=>{const m=ntMyTeams();return y=>!m.length||m.includes(+y)};
+function miGoCx(v,f){return()=>{if(f)f();cxView=v;location.hash="#coordinacion";if(route==="coordinacion")render()}}
+function miAgenda(d){const A=[],T=miTeams(),eq=canMod("equipo"),add=(h,ic,c,t,sub,go,tag)=>A.push({h:h||"",ic,c,t,sub:sub||"",go,tag});
+  const goEv=e=>()=>{year=+e.gen;evOpen=e.ext?null:e.id;eqView="agenda";renderYears();location.hash="equipo";if(route==="equipo")render()};
+  if(eq)for(const t of trainingsOn(d)){if(!T(t.gen))continue;const r=turnoRange(t.turno);
+    add(r?r[0].padStart(5,"0"):"","🏃","#1f8a4c",tr("Entrenamiento")+" · "+teamName(t.gen),(r?r[0]+"–"+r[1]:tr(t.turno.n))+" · "+t.campo+(t.half!=="entero"?" ("+tr("mitad")+" "+tr(t.half)+")":""),t.ses?goEv(t.ses):miGoCx("horarios",()=>{hrView="dia";hrDay=d}),t.blocked?tr("Campo bloqueado"):"")}
+  for(const e of matchesOn(d)){if(e.tipo!=="vacaciones"&&!T(e.gen))continue;const V=EVT[e.tipo],lg=(eq&&typeof logOf==="function"&&logOf(e))||{};
+    add(e.hora,V.i,V.c,e.tipo==="partido"?teamName(e.gen)+" "+(e.campo==="visitante"?"@":"vs")+" "+(e.rival||tr("Rival por confirmar")):evTitle(e)+" · "+teamName(e.gen),[e.lugar?"📍 "+e.lugar:"",lg.salida?"🚌 "+tr("salida")+" "+lg.salida:""].filter(Boolean).join(" · "),goEv(e))}
+  if(eq){for(const e of Object.values(evs))if((e.tipo==="evento"||e.tipo==="medico")&&e.fecha===d&&T(e.gen))add(e.hora,EVT[e.tipo].i,EVT[e.tipo].c,evTitle(e)+" · "+teamName(e.gen),e.lugar,goEv(e));
+    for(const e of cx.even||[])if(e.desde<=d&&d<=(e.hasta||e.desde))add(e.hora,"★","#1f9d55",e.nombre||tr("Evento"),e.lugar,miGoCx("eventos"));
+    for(const r of cx.reu||[]){const as=String(r.asist||"");if(r.fecha!==d||(as&&!as.split(/[,;]| y /).some(ntIsMe)))continue;add(r.hora,"🗂","#5b4bc4",r.titulo||tr("Reunión"),as,miGoCx("reuniones",()=>{reuOpen=r.id}))}}
+  if(canSee("residencia"))for(const t of rs.trans||[])if(t.fecha===d){const V=RXTT.find(x=>x[0]===t.tipo)||RXTT[6];add(t.hora,V[2],"#0b8a8a",tr("Transporte")+" · "+tr(V[1]),[t.desde&&t.hasta?t.desde+" → "+t.hasta:t.hasta||t.desde,(t.jug||[]).length?(t.jug||[]).length+" "+tr("jugadores"):""].filter(Boolean).join(" · "),()=>{rxView="tra";location.hash="#residencia"})}
+  if(ownsMod("marketing"))for(const p of mk.posts||[])if(p.fecha===d&&p.estado!=="Publicado")add(p.hora,"📱","#7B1FA2",tr("Publicar")+" · "+(p.titulo||tr("Publicación")),[(p.redes||[]).join(", "),tr(p.estado||"")].filter(Boolean).join(" · "),()=>{mkView="rrss";location.hash="#marketing"});
+  return A.sort((a,b)=>(a.h||"99").localeCompare(b.h||"99"))}
+function miPend(){const out=[],today=isoD(new Date()),T=miTeams(),now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  // Entrenamiento: pasar lista, convocatoria y resultado
+  if(ownsMod("equipo")){const goE=e=>()=>{year=+e.gen;evOpen=e.id;eqView="agenda";renderYears();location.hash="equipo";if(route==="equipo")render()};
+    for(const e of Object.values(evs)){if(!T(e.gen)||!e.fecha||!squad(e.gen).length)continue;
+      if(e.tipo==="entreno"&&e.fecha<=today&&e.fecha>=addD(today,-7)&&!Object.keys(e.att||{}).length){if(e.fecha===today&&(hm(e.hora)??0)>mins)continue;out.push({k:"lista",ic:"✅",c:"#1f8a4c",ti:tr("Pasar lista")+" · "+teamName(e.gen),bo:fD(e.fecha)+(e.hora?" "+e.hora:""),f:e.fecha,go:goE(e)})}
+      if(e.tipo==="partido"&&e.fecha>=today&&e.fecha<=addD(today,2)&&!Object.keys(e.conv||{}).length)out.push({k:"conv",ic:"📋",c:"#e8151e",pri:1,ti:tr("Falta la convocatoria")+" · "+teamName(e.gen),bo:fD(e.fecha)+" · "+(e.rival||tr("Rival por confirmar")),go:goE(e)})}
+    for(const e of allEvs())if(e.tipo==="partido"&&T(e.gen)&&e.fecha<today&&e.fecha>=addD(today,-7)&&(e.gf===""||e.gf==null||e.gc===""||e.gc==null))out.push({k:"res",ic:"⚽",c:"#e8151e",ti:tr("Falta el resultado")+" · "+teamName(e.gen),bo:fD(e.fecha)+" · "+(e.rival||tr("Rival por confirmar")),f:e.fecha,go:e.ext?miGoCx("partidos"):goE(e)})}
+  if(ownsMod("marketing"))for(const p of mk.posts||[]){if(p.estado==="Publicado"||p.auto)continue;const go=()=>{mkView="rrss";location.hash="#marketing";setTimeout(()=>{const q=(mk.posts||[]).find(x=>x.id===p.id);if(q)mkPostForm(q)},150)};
+    if(p.fecha&&p.fecha<today&&p.estado!=="Idea")out.push({ic:"📱",c:"#7B1FA2",pri:1,ti:tr("Publicación atrasada")+" · "+(p.titulo||tr("Publicación")),bo:fD(p.fecha),go});
+    else if(p.estado==="Por aprobar"&&p.fecha!==today)out.push({ic:"📱",c:"#7B1FA2",ti:tr("Por aprobar")+" · "+(p.titulo||tr("Publicación")),bo:p.fecha?fD(p.fecha):"",go})}
+  let chat=0;
+  for(const o of ntItems()){if(o.k==="chat"){chat+=o.cnt||1;continue}
+    if(!(["tarea","aviso","inc","almacen","medico","sal","rec","personas"].includes(o.k)||(o.k==="partido"&&o.pri)))continue;
+    if(/^inc:ok:|^alm:.*:(entregado|rechazado)$/.test(o.id)&&!o.unread)continue;
+    out.push({ic:(NT[o.k]||{}).i||"•",c:(NT[o.k]||{}).c,ti:o.ti,bo:o.bo,pri:o.pri,tag:o.tag,go:()=>{ntSetRead([o.id]);o.go()}})}
+  if(chat)out.push({ic:"💬",c:"#282a6f",ti:chat+" "+tr(chat===1?"mensaje sin leer":"mensajes sin leer"),bo:"",go:()=>{location.hash="#chat"}});
+  return out.sort((a,b)=>(b.pri?1:0)-(a.pri?1:0))}
+function miDia(){if(!uiUser)return "";miGo=[];const row=(o,h)=>{const i=miGo.push(o.go)-1;return `<button type="button" class="mir${o.pri?" pri":""}" data-mi="${i}" style="--mc:${o.c||"#282a6f"}">${h?`<time>${esc(o.h||"—")}</time>`:""}<span class="mii" aria-hidden="true">${o.ic}</span><span class="mit"><b data-noi18n>${esc(o.t||o.ti)}</b>${o.sub||o.bo?`<small data-noi18n>${esc(o.sub||o.bo)}</small>`:""}</span>${o.tag?`<u data-noi18n>${esc(o.tag)}</u>`:""}<em aria-hidden="true">›</em></button>`};
+  const t=isoD(new Date()),H=miAgenda(t),M=miAgenda(addD(t,1)),P=miPend(),N=5,V=miMas?P:P.slice(0,N);
+  return `<section class="mid"><div class="card"><h2>${tr("Hoy")}${H.length?` <i>${H.length}</i>`:""}</h2>${H.length?H.map(o=>row(o,1)).join(""):`<p class="hint">${tr("Hoy no tienes nada en la agenda.")}</p>`}
+    ${M.length?`<h3>${tr("Mañana")}</h3>${M.slice(0,4).map(o=>row(o,1)).join("")}${M.length>4?`<p class="hint" data-noi18n>+${M.length-4}</p>`:""}`:""}</div>
+   <div class="card"><h2>${tr("Pendiente para ti")}${P.length?` <i>${P.length}</i>`:""}</h2>${P.length?V.map(o=>row(o)).join(""):`<p class="hint">✓ ${tr("Estás al día")}</p>`}
+    ${P.length>N?`<button type="button" class="btn ghost sm" data-mimas>${miMas?tr("Ver menos"):`${tr("Ver todas")} (${P.length})`}</button>`:""}</div></section>`}
+document.addEventListener("click",ev=>{const t=ev.target;if(!t.closest||route!=="inicio")return;let b;
+  if(t.closest("[data-mimas]")){miMas=!miMas;render();return}
+  if((b=t.closest("[data-mi]"))){const g=miGo[+b.dataset.mi];if(!g)return;openId=null;g();window.scrollTo(0,0)}});
+// Los datos de cada área llegan por separado: se repinta Inicio solo si ha cambiado algo y nadie está escribiendo.
+setInterval(()=>{if(route!=="inicio"||!uiUser||!db||document.hidden||openId||$("#modal").classList.contains("on"))return;const ae=document.activeElement;if(ae&&ae.closest&&ae.closest("input,textarea,select"))return;
+  try{const g=miGo,h=miDia();miGo=g;if(miSig!==h){miSig=h;const e=document.querySelector(".mid");if(e){render()}}}catch(_){}},4000);
+function vAjustes(){return `<h1>${tr("Usuarios y permisos")}</h1><p class="sub">${tr("Dar de alta, quitar accesos y decidir qué ve cada área.")}</p>${usersCard()}${privCard()}<a class="avban ok" href="#exportar" style="margin-top:16px"><span>${icn("perfil",22)}</span><span><b>${tr("Copia de seguridad")}</b><small>${esc(bkTxt())}</small></span><em>${tr("Ver")} ›</em></a>`}
 function privCard(){const A=["scouting","tecnico","medico","marketing","almacen"],M=Object.keys(MODS);
   return `<div class="card priv" style="margin-top:16px"><h2>🔒 ${tr("Privacidad entre áreas")}</h2><p class="hint">${tr("Cada área ve solo lo suyo. Marca lo que quieres que vea además. Lo que marques se ve en modo lectura: solo el área dueña puede editar.")}</p>
    <div class="tablewrap"><table class="ptab"><tr><th>${tr("Área")}</th>${M.map(m=>`<th>${MODS[m].ic} ${tr(MODS[m].n)}</th>`).join("")}</tr>
@@ -1371,6 +1424,7 @@ function vGen(){
   <div class="card" style="margin-top:14px"><h2>Perfil medio de la plantilla (1–9)</h2><div class="hexwrap"><div>${hexSVG(RK.map((k,i)=>mean(plantilla(y).map(p=>pvals(p)[i]).filter(v=>v>0))||0),null,AXES.General,320)}</div>
    <div class="hint">Media de los jugadores valorados. Indicadores que usa el estilo: sprint de la defensa <b>${f1(a.acel)}</b>, técnica <b>${f1(a.tec)}</b>, comprensión del juego <b>${f1(a.lec)}</b>, jugadores de salida <b>${a.sal}</b>, extremos de 1v1 <b>${a.ext}</b>, juego interior <b>${a.int}</b>, jugadores altos <b>${a.altos}</b>.</div></div></div>`;
 }
+{const _g=vGen;vGen=function(){return _g()+`<div style="margin-top:26px">${genSummary()}</div>`}}
 function vNec(){
   const a=genAnalysis(year), y=year;
   const B=necSys==="B"&&a.activeB, sys=B?a.activeB:a.active, needs=B?a.needsB:a.needs;
@@ -1747,7 +1801,7 @@ function vExt(){const L=extOcc().filter(x=>extPrio.includes(x.e.prio||"C"));cons
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-extp]");if(!b)return;e.stopImmediatePropagation();extPrio=b.dataset.extp;render()},true);
 
 function evTitle(e){if(e.tipo==="torneo")return e.titulo||tr("Torneo");if(e.tipo==="vacaciones")return tr("Vacaciones");if(e.tipo==="partido")return (e.campo==="visitante"?(e.rival||tr("Rival por confirmar"))+" – "+teamName(e.gen):teamName(e.gen)+" – "+(e.rival||tr("Rival por confirmar")));return e.titulo||tr(EVT[e.tipo].t)}
-function fdate(s){if(!s)return "—";const d=new Date(s+"T12:00:00");return d.toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",{weekday:"short",day:"numeric",month:"short"})}
+function fdate(s){if(!s)return "—";const d=new Date(s+"T12:00:00");return d.toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",{weekday:"short",day:"numeric",month:"short"})}
 function pMin(e,pid){const c=(e.conv||{})[pid];if(!c)return 0;const dur=+e.dur||0;if(!c.tit&&(c.ent===""||c.ent==null))return 0;const a=c.tit?0:(+c.ent||0),b=(c.sal===""||c.sal==null)?dur:(+c.sal||0);return Math.max(0,b-a)}
 function seasonStats(pid){const p=players[pid];const S={pj:0,tit:0,min:0,pos:0,g:0,a:0,ta:0,tr:0,conv:0,ent:0,pres:0,aus:0};if(!p)return S;
   for(const e of Object.values(evs)){if(e.gen!=p.gen)continue;
@@ -1861,9 +1915,9 @@ function coordSave(){if(!db)return;clearTimeout(coordTimer);coordTimer=setTimeou
 const slotOv=(d,t,c,w)=>{const o=(coord.sem||{})[w||wkStart],k=d+"|"+t+"|"+c;return o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:undefined};
 const slotOf=(d,t,c,w)=>{const o=slotOv(d,t,c,w);return o!==undefined?(o||{}):(coord.slots[d+"|"+t+"|"+c]||{})};
 let mcMonth=null;
-const fDate=(s,o)=>new Date(s+"T12:00:00").toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",o);
+const fDate=(s,o)=>new Date(s+"T12:00:00").toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",o);
 function miniCal(){const today=isoD(new Date()),m=mcMonth||wkStart.slice(0,7)+"-01",first=mondayOf(m),mo=m.slice(0,7);const wks=[];let w=first;while(w.slice(0,7)<=mo||addD(w,6).slice(0,7)===mo){if(addD(w,6)<m){w=addD(w,7);continue}wks.push(w);w=addD(w,7);if(wks.length>6)break}
-  const ttl=fDate(m,{month:"long",year:"numeric"}).replace(" de "," ");const hasM=d=>allEvs().some(e=>e.tipo==="partido"&&e.fecha===d&&evVisible(e));const L=({es:["L","M","X","J","V","S","D"],en:["M","T","W","T","F","S","S"],ru:["П","В","С","Ч","П","С","В"]})[LANG]||["L","M","X","J","V","S","D"];
+  const ttl=fDate(m,{month:"long",year:"numeric"}).replace(" de "," ");const hasM=d=>allEvs().some(e=>e.tipo==="partido"&&e.fecha===d&&evVisible(e));const L=({es:["L","M","X","J","V","S","D"],en:["M","T","W","T","F","S","S"],ru:["П","В","С","Ч","П","С","В"],kk:["Д","С","С","Б","Ж","С","Ж"]})[LANG]||["L","M","X","J","V","S","D"];
   return `<div class="mcal"><div class="mch"><b data-noi18n>${esc(ttl.charAt(0).toUpperCase()+ttl.slice(1))}</b><button type="button" class="mcn" data-mcm="-1">‹</button><button type="button" class="mcn" data-mcm="1">›</button></div><div class="mcg">${L.map(x=>`<span class="mcw">${x}</span>`).join("")}${wks.map(w=>`<div class="mcr${w===wkStart?" on":""}" data-mcwk="${w}">${[0,1,2,3,4,5,6].map(i=>{const d=addD(w,i);return `<span class="mcd${d.slice(0,7)!==mo?" out":""}${d===today?" tod":""}${i>4?" we":""}">${+d.slice(8)}${hasM(d)?"<i></i>":""}</span>`}).join("")}</div>`).join("")}</div><button type="button" class="btn ghost sm mctoday" data-mctoday>${tr("Hoy")}</button></div>`}
 function teamSlots(y,d){const out=[];coord.campos.forEach((cn,c)=>coord.turnos.forEach(t=>{const s=slotOf(d,t.k,c);const a=s.a==y,b=s.b==y;if(a||b)out.push({t,cn,full:a&&b})}));return out}
 function pitchCell(s,big){const L='fill="none" stroke="#fff" stroke-width="1" opacity=".85"';const half=(x,y)=>y?`<rect x="${x}" y="0" width="50" height="64" fill="${tcol(y)}" opacity=".88"/>`:"";
@@ -1905,7 +1959,7 @@ function chatLast(c){const L=chatMsgs(c);return L[L.length-1]}
 function chatList(){return Object.values(chats).filter(ch=>(ch.miembros||[]).includes(chatMe())).sort((a,b)=>((chatLast(b.id)||{}).t||b.t||0)-((chatLast(a.id)||{}).t||a.t||0))}
 function chatInit(n){const w=String(n||"?").trim().split(/\s+/);return ((w[0]||"")[0]||"").toUpperCase()+((w[1]||"")[0]||"").toUpperCase()}
 function chatAv(ch){if(ch&&!ch.grupo){const o=(ch.miembros||[]).find(x=>x!==chatMe())||chatMe();const f=typeof uPhoto==="function"&&uPhoto(o);if(f)return `<img class="chav" src="${esc(f)}" alt="">`}return `<span class="chav${ch&&ch.grupo?" g":""}">${ch&&ch.grupo?"👥":esc(chatInit(chatTitle(ch)))}</span>`}
-const chatTime=t=>{const d=new Date(t),today=isoD(new Date());return isoD(d)===today?d.toLocaleTimeString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",{hour:"2-digit",minute:"2-digit"}):fDate(isoD(d),{day:"numeric",month:"short"})};
+const chatTime=t=>{const d=new Date(t),today=isoD(new Date());return isoD(d)===today?d.toLocaleTimeString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",{hour:"2-digit",minute:"2-digit"}):fDate(isoD(d),{day:"numeric",month:"short"})};
 
 function chatSubs(){if(!db||chatSubs.done)return;const me=chatMe();if(!me)return;chatSubs.done=1;
   const fb=!!window.firebase,meta=fb?{includeMetadataChanges:true}:undefined;
@@ -1936,7 +1990,7 @@ function chatHeadHtml(ch){const mem=(ch.miembros||[]);return `<button class="btn
 function chatMsgsHtml(c){const L=chatMsgs(c),me=chatMe(),ch=chats[c]||{};if(!L.length)return `<p class="chempty">${tr("Escribe el primer mensaje.")}</p>`;let day="",out="";
   L.forEach((m,i)=>{const d=isoD(new Date(m.t));if(d!==day){day=d;out+=`<div class="chday"><span>${fDate(d,{weekday:"long",day:"numeric",month:"long"})}</span></div>`}
     const mine=m.de===me,prev=L[i-1],first=!prev||prev.de!==m.de||isoD(new Date(prev.t))!==d;
-    out+=`<div class="chm${mine?" me":""}${first?" f":""}">${ch.grupo&&!mine&&first?`<span class="chfrom" data-noi18n>${esc(chatName(m.de))}</span>`:""}<span class="chtx" data-noi18n>${esc(m.txt).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>")}</span><small>${new Date(m.t).toLocaleTimeString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",{hour:"2-digit",minute:"2-digit"})}${mine?chatTick(m):""}</small></div>`});
+    out+=`<div class="chm${mine?" me":""}${first?" f":""}">${ch.grupo&&!mine&&first?`<span class="chfrom" data-noi18n>${esc(chatName(m.de))}</span>`:""}<span class="chtx" data-noi18n>${esc(m.txt).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,"<br>")}</span><small>${new Date(m.t).toLocaleTimeString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",{hour:"2-digit",minute:"2-digit"})}${mine?chatTick(m):""}</small></div>`});
   return out}
 function vChat(){const mob=document.body.classList.contains("mob");if(chatCur&&!chats[chatCur])chatCur=null;
   if(!mob&&!chatCur){const f=chatList()[0];if(f)chatCur=f.id}
@@ -3458,7 +3512,6 @@ function avFormModal(title,F,d,onSave,onDel){
 function avBanner(){if(!uiUser)return "";avSubs();const P=avPend();if(!P.length)return `<a class="avban ok" href="#avisos"><span>${icn("avisos",22)}</span><span><b>${tr("Avisos y protocolos")}</b><small>✓ ${tr("Todo leído y firmado")}</small></span><em>${tr("Ver")} ›</em></a>`;const pr=P.filter(a=>a.tipo==="proto").length,av=P.length-pr;
   return `<a class="avban" href="#avisos"><span>${icn("avisos",22)}</span><span><b>${tr("Tienes cosas importantes por leer")}</b><small>${[av?av+" "+tr(av===1?"aviso sin confirmar":"avisos sin confirmar"):"",pr?pr+" "+tr(pr===1?"protocolo sin firmar":"protocolos sin firmar"):""].filter(Boolean).join(" · ")}</small></span><em>${tr("Ver")} ›</em></a>`}
 function avNotifs(add){if(!NT.aviso)NT.aviso={n:"Avisos",i:"📣",c:"#c2185b"};for(const a of avPend())add({id:"avs:"+a.id+":"+(a.ver||1),k:"aviso",t:dayMs(a.fecha||isoD(new Date()))+8*36e5,ti:(a.tipo==="proto"?tr("Protocolo por firmar"):tr("Aviso importante"))+" · "+a.t,bo:String(a.txt||"").slice(0,120),pri:true,tag:tr(a.tipo==="proto"?"Firmar":"Confirmar"),go:()=>{avView=a.tipo;location.hash="#avisos";if(route==="avisos")render()}})}
-const _vInicioAv=vInicio;vInicio=function(){return `<div class="iniqs">${avBanner()}${typeof incBanner==="function"?incBanner():""}</div>`+_vInicioAv()};
 document.addEventListener("click",ev=>{const t=ev.target;if(!t.closest||route!=="avisos"||t.closest("#modal"))return;let b;
   if((b=t.closest("[data-avv]"))){ev.stopImmediatePropagation();avView=b.dataset.avv;render();return}
   if((b=t.closest("[data-avnew]"))){ev.stopImmediatePropagation();if(avE())avForm(null,b.dataset.avnew);return}
@@ -3490,7 +3543,7 @@ const QTAGS=["Técnica","Velocidad","Visión de juego","Duelos","Juego aéreo","
 let qAudio=null,qMR=null,qRecT=null;
 const qDictOk=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 const qRecOk=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
-function qDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;const r=new SR();r.lang={es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES";r.interimResults=false;
+function qDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;const r=new SR();r.lang={es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES";r.interimResults=false;
   const b=document.querySelector("[data-qdict]");if(b)b.classList.add("rec");r.onresult=e=>{const t=[...e.results].map(x=>x[0].transcript).join(" ");const ta=$("#qtx");if(ta)ta.value=(ta.value?ta.value.trim()+" ":"")+t};r.onend=()=>{if(b)b.classList.remove("rec")};try{r.start()}catch(_){}}
 async function qRec(){if(qMR){qRecStop();return}let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(_){toast(tr("No hay permiso para usar el micrófono"));return}
   const ch=[];qMR=new MediaRecorder(st,{audioBitsPerSecond:24000});qMR.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
@@ -3884,7 +3937,7 @@ let cpkM=null,cpkKind=null;
 const CPK_KINDS=[["[data-wk]","wk"],["[data-hrd]","day"],["[data-hrm]","month"],["[data-mkm]","mkmonth"]];
 function cpkCur(k){const t=isoD(new Date());return k==="day"?(typeof hrDay!=="undefined"&&hrDay)||t:k==="month"?(typeof hrMonth!=="undefined"&&hrMonth)||t.slice(0,7)+"-01":k==="mkmonth"?(typeof mkMonth!=="undefined"&&mkMonth)||t.slice(0,7)+"-01":wkStart}
 function cpkHtml(){const k=cpkKind,cur=cpkCur(k),today=isoD(new Date()),m=cpkM,mo=m.slice(0,7);let w=mondayOf(m);const wks=[];while(wks.length<6&&(w.slice(0,7)<=mo||addD(w,6).slice(0,7)===mo)){if(addD(w,6)>=m)wks.push(w);w=addD(w,7)}
-  const ttl=fDate(m,{month:"long",year:"numeric"}).replace(" de "," "),L=({es:["L","M","X","J","V","S","D"],en:["M","T","W","T","F","S","S"],ru:["П","В","С","Ч","П","С","В"]})[LANG]||["L","M","X","J","V","S","D"];
+  const ttl=fDate(m,{month:"long",year:"numeric"}).replace(" de "," "),L=({es:["L","M","X","J","V","S","D"],en:["M","T","W","T","F","S","S"],ru:["П","В","С","Ч","П","С","В"],kk:["Д","С","С","Б","Ж","С","Ж"]})[LANG]||["L","M","X","J","V","S","D"];
   let ev={};try{for(const e of allEvs())if(e.fecha&&e.fecha.slice(0,7)===mo&&(typeof evVisible!=="function"||evVisible(e)))ev[e.fecha]=(ev[e.fecha]||0)+1}catch(_){}
   const selW=k==="wk"?cur:k==="day"?mondayOf(cur):null,selM=k==="month"||k==="mkmonth"?cur.slice(0,7):null;
   return `<div class="cpkh"><button type="button" data-cpkm="-1" aria-label="‹">‹</button><b data-noi18n>${esc(ttl.charAt(0).toUpperCase()+ttl.slice(1))}</b><button type="button" data-cpkm="1" aria-label="›">›</button></div>
@@ -4407,7 +4460,7 @@ function reuCur(){return (cx.reu||[]).find(x=>x.id===reuOpen)}
 
 /* ---- 6 · Avisos ---- */
 function vAvisos(){const L=cx.av||[];return `<p class="hint">${tr("Cada cambio en horarios, campos, partidos, logística o disponibilidad queda aquí, con quién lo hizo y cuándo. Al entrar en Coordinación verás cuántos avisos nuevos hay.")}</p>
-  <div class="card">${L.length?`<div class="rl">${L.map(a=>`<div class="rr"><small>${new Date(a.t).toLocaleString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small><span>${esc(a.txt)}</span><small>${esc(a.who||"")}</small></div>`).join("")}</div>`:`<p class="hint">${tr("Todavía no hay avisos.")}</p>`}</div>`}
+  <div class="card">${L.length?`<div class="rl">${L.map(a=>`<div class="rr"><small>${new Date(a.t).toLocaleString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small><span>${esc(a.txt)}</span><small>${esc(a.who||"")}</small></div>`).join("")}</div>`:`<p class="hint">${tr("Todavía no hay avisos.")}</p>`}</div>`}
 
 /* ---- 7 · Exportar la semana a PDF ---- */
 async function weekPdf(){const w=wkStart;toast(tr("Preparando el PDF…"));try{await loadJsPDF()}catch(_){toast(tr("No se pudo cargar el generador de PDF"));return}
@@ -4560,7 +4613,7 @@ function vCoord(){const ed=canEdit("equipo"),c=Math.min(coordCampo,coord.campos.
    <div class="clegend">${YEARS.map(y=>`<span><i style="background:${tcol(y)}"></i>${teamName(y)}</span>`).join("")}</div></div>${miniCal()}</div>
    <div class="crgrid"><div class="cgh"></div>${days.map((d,i)=>`<div class="cgh${d===today?" tod":""}">${hdr(d,i)}</div>`).join("")}
    ${coord.turnos.map(t=>`<div class="cgt"><b>${tr(t.n)}</b>${ed?`<input type="text" data-chora="${t.k}" value="${esc(t.h||"")}" placeholder="${tr("Horario")}">`:`<small>${esc(t.h||"")}</small>`}</div>${days.map((d,di)=>`<button type="button" class="cgc${slotOv(di,t.k,c)!==undefined?" ovr":""}" data-cslot="${di}|${t.k}|${c}"${ed?"":" disabled"}><span class="cgd">${hdr(d,di)}</span>${pitchCell(slotOf(di,t.k,c))}</button>`).join("")}`).join("")}</div>${vFinde()}`}
-function vFinde(){const sat=addD(wkStart,5),sun=addD(wkStart,6),f=(s,o)=>new Date(s+"T12:00:00").toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",o);
+function vFinde(){const sat=addD(wkStart,5),sun=addD(wkStart,6),f=(s,o)=>new Date(s+"T12:00:00").toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",o);
   const M=d=>allEvs().filter(e=>e.tipo==="partido"&&e.fecha===d&&evVisible(e)).sort((a,b)=>String(a.hora||"99").localeCompare(String(b.hora||"99"))||a.gen-b.gen);
   const card=e=>{const home=e.campo!=="visitante";return `<div class="fdm${home?"":" away"}" style="--tc:${tcol(e.gen)}">${home?pitchCell({a:e.gen,b:e.gen}):`<div class="fdaw">${tr("Fuera")}</div>`}<div><b class="fdh">${esc(e.hora||tr("Hora por confirmar"))}</b><span class="fdt" data-noi18n>${esc(teamName(e.gen))}</span><small data-noi18n>${esc(home?"vs "+(e.rival||tr("Rival por confirmar")):"@ "+(e.rival||tr("Rival por confirmar")))}${e.comp?" · "+esc(e.comp):""}${e.lugar?" · 📍 "+esc(e.lugar):""}</small></div></div>`};
   return `<div class="card fds" style="margin-top:16px"><div class="toolbar wknav"><h2 style="margin-right:auto">⚽ ${tr("Fin de semana: partidos por hora")}</h2><button class="btn ghost sm" data-wk="-1">‹</button><b class="wkr">${f(sat,{day:"numeric",month:"short"})} – ${f(sun,{day:"numeric",month:"short"})}</b><button class="btn ghost sm" data-wk="1">›</button><button class="btn ghost sm" data-wk="0">${tr("Hoy")}</button></div>
@@ -4585,7 +4638,7 @@ function coordPick(di,tk,c){const s={...slotOf(di,tk,c)},t=coord.turnos.find(x=>
 function vSemana(){const today=isoD(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD(wkStart,i)),ed=canEdit("equipo");
   const all=allEvs().filter(e=>evVisible(e)&&(wkAll||e.gen==year));
   const onDay=d=>all.filter(e=>(e.fin?(e.fecha<=d&&e.fin>=d):e.fecha===d)).sort((a,b)=>String(a.hora||"").localeCompare(String(b.hora||""))||a.gen-b.gen);
-  const f=(s,o)=>new Date(s+"T12:00:00").toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU"}[LANG]||"es-ES",o);
+  const f=(s,o)=>new Date(s+"T12:00:00").toLocaleDateString({es:"es-ES",en:"en-GB",ru:"ru-RU",kk:"kk-KZ"}[LANG]||"es-ES",o);
   const range=`${f(days[0],{day:"numeric",month:"short"})} – ${f(days[6],{day:"numeric",month:"short",year:"numeric"})}`;
   const item=e=>{const T=EVT[e.tipo]||EVT.evento;return `<div class="wki${e.ext?"":" click"}"${e.ext?"":` data-evopen="${esc(e.id)}"`} style="--tc:${tcol(e.gen)};--evc:${T.c}"><span class="wkh">${esc(e.hora||"")}</span><span class="wkt"><span class="evi">${T.i}</span><span data-noi18n>${esc(evTitle(e))}</span></span>${wkAll?`<small>${teamName(e.gen)}</small>`:""}${e.tipo==="entreno"&&e.plan&&(e.plan.b||[]).length?`<small>${(e.plan.b||[]).length} ${tr("tareas")}</small>`:""}${e.ext?`<small class="wkx">${tr("Calendario oficial")}</small>`:""}</div>`};
   const fieldLine=(d,di)=>{if(di>4)return "";const ys=wkAll?YEARS:[year];const L=[];ys.forEach(y=>teamSlots(y,di).forEach(s=>L.push(`<span class="wkf" style="--tc:${tcol(y)}">🏟 ${wkAll?y+" · ":""}${esc(tr(s.t.n).replace("Mañana","M").replace("Tarde","T").replace(" · turno ",""))}${s.t.h?" "+esc(s.t.h):""} · ${s.full?tr("entero"):"½"}${coord.campos.length>1?" · "+esc(s.cn):""}</span>`)));return L.join("")};
@@ -4855,7 +4908,7 @@ async function bkRun(){
     bkEnd(tr("Copia lista:")+" "+n+" "+tr("registros. Comprueba que el archivo está en Descargas."))}
   finally{bkBusy=false}}
 // Fecha de la última copia (solo Dirección)
-function bkLoad(){if(bkLast!==undefined||!db||!isAdmin())return;bkLast=null;db.doc("settings/copia").get().then(d=>{bkLast=(d.exists&&(d.data()||{}).t)||"";if(route==="inicio"||route==="exportar")render()}).catch(()=>{})}
+function bkLoad(){if(bkLast!==undefined||!db||!isAdmin())return;bkLast=null;db.doc("settings/copia").get().then(d=>{bkLast=(d.exists&&(d.data()||{}).t)||"";if(["inicio","exportar","ajustes"].includes(route))render()}).catch(()=>{})}
 const bkDays=()=>bkLast?Math.floor((Date.now()-new Date(bkLast))/864e5):null;
 function bkTxt(){bkLoad();if(bkLast===null||bkLast===undefined)return "";return bkLast?tr("Última copia:")+" "+new Date(bkLast).toLocaleDateString():tr("Todavía no se ha hecho ninguna copia completa.")}
 function bkWarn(){bkLoad();if(bkLast===null||bkLast===undefined)return "";const d=bkDays();if(d!==null&&d<7)return "";
@@ -5172,6 +5225,7 @@ function acctMenu(){const M=$("#modal"),was=M.classList.contains("on")&&$(".um2"
   <div class="umr pl"><span>${tr("Idioma")}</span><div class="langs" data-noi18n>${LANGS.map(([k,t])=>`<button data-lang="${k}" class="${LANG===k?"on":""}">${t}</button>`).join("")}</div></div>
   <div class="umr pl"><span>${tr("Versión")}</span><div class="cv-mode"><button type="button" class="on">${tr("Móvil")}</button><button type="button" data-um="desk">${tr("Ordenador")}</button></div></div>
   ${canMod("scouting")?`<a class="umr" href="#guia" data-um="close">${tr("Manual de scouting")}</a>`:""}
+  ${isAdmin()?`<a class="umr" href="#ajustes" data-um="close">${tr("Usuarios y permisos")}</a>`:""}
   <button class="umr" data-um="out">${tr("Cerrar sesión")}</button></div>`;
   M.classList.add("on");$("#ubtn").setAttribute("aria-expanded","true");
   if(!was){const b=$("#modalbox");if(b.animate&&!tabQuiet())b.animate([{opacity:0,transform:"scale(.75) translateY(-20px)",transformOrigin:"90% 0"},{opacity:1,transform:"none",transformOrigin:"90% 0"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"});$(".um2 .umr").focus({preventScroll:true})}
@@ -5186,6 +5240,7 @@ function userMenu(){if(uiMode==="mob"){acctMenu();return}$("#modalbox").innerHTM
   <div class="lbl">${tr("Versión")}</div><div class="cv-mode"><button type="button" data-um="mob" class="${uiMode==="mob"?"on":""}">${tr("Móvil")}</button><button type="button" data-um="desk" class="${uiMode==="desk"?"on":""}">${tr("Ordenador")}</button></div>
   <div class="lbl">${tr("Idioma")}</div><div class="langs big" data-noi18n>${LANGS.map(([k,t])=>`<button data-lang="${k}" class="${LANG===k?"on":""}">${t}</button>`).join("")}</div>
   ${canMod("scouting")?`<a class="btn ghost" href="#guia" data-um="close" style="display:block;text-align:center;text-decoration:none;margin-top:12px">${tr("Manual de scouting")}</a>`:""}
+  ${isAdmin()?`<a class="btn ghost" href="#ajustes" data-um="close" style="display:block;text-align:center;text-decoration:none;margin-top:8px">${tr("Usuarios y permisos")}</a>`:""}
   <div class="toolbar" style="justify-content:space-between;margin:12px 0 0"><button class="btn ghost" data-um="out">${tr("Cerrar sesión")}</button><button class="btn" data-um="close">${tr("Listo")}</button></div></div>`;
   $("#modal").classList.add("on");$("#modal").onclick=e=>{const b=e.target.closest("[data-um]");if(e.target.id==="modal"){$("#modal").classList.remove("on");return}if(!b)return;const k=b.dataset.um;
    if(k==="mob"||k==="desk"){uiMode=k;lsSet("kz_mode",k);applyMode();render();userMenu();return}
@@ -5234,18 +5289,18 @@ Object.assign(I18N,{"Responsable":{"en":"Owner","ru":"Ответственный
 Object.assign(I18N,{"Plegar": {"en": "Collapse", "ru": "Свернуть"}, "Abrir el chat completo": {"en": "Open full chat", "ru": "Открыть весь чат"}});
 Object.assign(I18N,{"Archivos y enlaces": {"en": "Files and links", "ru": "Файлы и ссылки"}, "Sube el PDF o el vídeo a Google Drive o YouTube (no listado) y pega aquí el enlace. Así no ocupa espacio en la app.": {"en": "Upload the PDF or video to Google Drive or YouTube (unlisted) and paste the link here. That way it takes no space in the app.", "ru": "Загрузите PDF или видео в Google Drive или YouTube (по ссылке) и вставьте ссылку сюда. Так оно не занимает место в приложении."}, "Nombre (p. ej. Vídeo rival)": {"en": "Name (e.g. Opponent video)", "ru": "Название (напр. Видео соперника)"}, "Pega un enlace que empiece por https://": {"en": "Paste a link starting with https://", "ru": "Вставьте ссылку, начинающуюся с https://"}, "Los mensajes se borran a los 7 días. Lo importante, por WhatsApp.": {"en": "Messages are deleted after 7 days. Important things go through WhatsApp.", "ru": "Сообщения удаляются через 7 дней. Важное — через WhatsApp."}, "Preparando la copia…": {"en": "Preparing the backup…", "ru": "Готовим копию…"}, "Copia descargada. Guárdala en Google Drive.": {"en": "Backup downloaded. Save it in Google Drive.", "ru": "Копия скачана. Сохраните её в Google Drive."}, "Copia completa de la app": {"en": "Full app backup", "ru": "Полная копия приложения"}, "Nunca hecha en este aparato. Hazla una vez por semana y guárdala en Google Drive.": {"en": "Never made on this device. Make one every week and save it in Google Drive.", "ru": "На этом устройстве ещё не делалась. Делайте её раз в неделю и сохраняйте в Google Drive."}, "Hace más de una semana. Toca para hacer otra.": {"en": "More than a week ago. Tap to make another.", "ru": "Больше недели назад. Нажмите, чтобы сделать новую."}, "Hecha hace poco. La siguiente, dentro de una semana.": {"en": "Made recently. Next one in a week.", "ru": "Сделана недавно. Следующая — через неделю."}, "Desactívalo solo en un ordenador compartido. La app irá más lenta y gastará más datos, porque descargará todo cada vez que se abra. ¿Desactivar?": {"en": "Only turn it off on a shared computer. The app will be slower and use more data, because it will download everything each time it opens. Turn off?", "ru": "Отключайте только на общем компьютере. Приложение будет медленнее и будет тратить больше данных, так как будет всё скачивать при каждом открытии. Отключить?"}, "Desactivar": {"en": "Turn off", "ru": "Отключить"}, "Guardar los datos en este aparato": {"en": "Keep data on this device", "ru": "Хранить данные на этом устройстве"}, "Activado: la app abre más rápido, funciona sin cobertura y solo descarga lo que cambia. Se borra al cerrar sesión. Desactívalo en un ordenador compartido.": {"en": "On: the app opens faster, works without signal and only downloads what changes. Erased when you sign out. Turn it off on a shared computer.", "ru": "Включено: приложение открывается быстрее, работает без сети и скачивает только изменения. Удаляется при выходе. Отключите на общем компьютере."}, "Desactivado: la app descarga todo cada vez que se abre.": {"en": "Off: the app downloads everything each time it opens.", "ru": "Отключено: приложение скачивает всё при каждом открытии."}, "Datos guardados en el aparato": {"en": "Data kept on device", "ru": "Данные на устройстве"}});
 const I18P=[
- [/^Rojo: jugador\. Discontinua: media de su posición en (\d+)\. 1–3 bajo · 4–6 medio · 7–9 alto para su año\.$/,{en:"Red: player. Dashed: average for his position in $1. 1–3 low · 4–6 medium · 7–9 high for his year.",ru:"Красный: игрок. Пунктир: среднее по его позиции в $1. 1–3 низкий · 4–6 средний · 7–9 высокий для его года."}],
- [/^Sin sistema elegido para (\d+): vista por puestos\. Elige el Sistema A y B en$/,{en:"No system chosen for $1: view by position. Choose System A and B in",ru:"Схема для $1 не выбрана: вид по позициям. Выберите схемы A и B в разделе"}],
- [/^Todavía no hay jugadores en (\d+)\. Pulsa$/,{en:"No players yet in $1. Tap",ru:"Пока нет игроков в $1. Нажмите"}],
- [/^Media de (\d+) de (\d+) preguntas$/,{en:"Average of $1 of $2 questions",ru:"Среднее $1 из $2 вопросов"}],
- [/^Elegir (\S+)$/,{en:"Choose $1",ru:"Выбрать $1"}],
- [/^ya en (\S+)$/,{en:"already at $1",ru:"уже на $1"}],
- [/^¿Eliminar a (.+)\? No se puede deshacer\.$/,{en:"Delete $1? This cannot be undone.",ru:"Удалить $1? Это нельзя отменить."}],
- [/^Cargar (\d+) jugadores de la copia\. Los que tengan el mismo ID se sobrescriben\.$/,{en:"Load $1 players from the backup. Players with the same ID are overwritten.",ru:"Загрузить $1 игроков из копии. Игроки с тем же ID будут перезаписаны."}],
- [/^No se pudo descargar \((.+)\)\.$/,{en:"Could not download ($1).",ru:"Не удалось скачать ($1)."}],
- [/^En el once hay (\d+) jugador(?:es)? marcados? como Descartar: (.+)$/,{en:"The lineup has $1 player(s) marked as Release: $2",ru:"В составе $1 игрок(а) с отметкой «Отказ»: $2"}],
- [/^Media (\d+(?:,\d+)?) \/ 9$/,{en:"Average $1 / 9",ru:"Среднее $1 / 9"}],
- [/^Nivel medio (\d+(?:,\d+)?) \/ 9$/,{en:"Average level $1 / 9",ru:"Средний уровень $1 / 9"}]];
+ [/^Rojo: jugador\. Discontinua: media de su posición en (\d+)\. 1–3 bajo · 4–6 medio · 7–9 alto para su año\.$/,{en:"Red: player. Dashed: average for his position in $1. 1–3 low · 4–6 medium · 7–9 high for his year.",ru:"Красный: игрок. Пунктир: среднее по его позиции в $1. 1–3 низкий · 4–6 средний · 7–9 высокий для его года.",kk:"Қызыл: ойыншы. Үзік сызық: $1 жылғы өз позициясының орташа көрсеткіші. 1–3 төмен · 4–6 орташа · 7–9 өз жасы үшін жоғары."}],
+ [/^Sin sistema elegido para (\d+): vista por puestos\. Elige el Sistema A y B en$/,{en:"No system chosen for $1: view by position. Choose System A and B in",ru:"Схема для $1 не выбрана: вид по позициям. Выберите схемы A и B в разделе",kk:"$1 үшін жүйе таңдалмаған: позициялар бойынша көрініс. A және B жүйелерін мына бөлімде таңдаңыз:"}],
+ [/^Todavía no hay jugadores en (\d+)\. Pulsa$/,{en:"No players yet in $1. Tap",ru:"Пока нет игроков в $1. Нажмите",kk:"$1 жылы әзірге ойыншы жоқ. Басыңыз:"}],
+ [/^Media de (\d+) de (\d+) preguntas$/,{en:"Average of $1 of $2 questions",ru:"Среднее $1 из $2 вопросов",kk:"$2 сұрақтың $1-інің орташа мәні"}],
+ [/^Elegir (\S+)$/,{en:"Choose $1",ru:"Выбрать $1",kk:"$1 таңдау"}],
+ [/^ya en (\S+)$/,{en:"already at $1",ru:"уже на $1",kk:"қазірдің өзінде $1"}],
+ [/^¿Eliminar a (.+)\? No se puede deshacer\.$/,{en:"Delete $1? This cannot be undone.",ru:"Удалить $1? Это нельзя отменить.",kk:"$1 жойылсын ба? Бұл әрекетті қайтару мүмкін емес."}],
+ [/^Cargar (\d+) jugadores de la copia\. Los que tengan el mismo ID se sobrescriben\.$/,{en:"Load $1 players from the backup. Players with the same ID are overwritten.",ru:"Загрузить $1 игроков из копии. Игроки с тем же ID будут перезаписаны.",kk:"Көшірмеден $1 ойыншыны жүктеу. ID нөмірі бірдей ойыншылар ауыстырылады."}],
+ [/^No se pudo descargar \((.+)\)\.$/,{en:"Could not download ($1).",ru:"Не удалось скачать ($1).",kk:"Жүктеп алу мүмкін болмады ($1)."}],
+ [/^En el once hay (\d+) jugador(?:es)? marcados? como Descartar: (.+)$/,{en:"The lineup has $1 player(s) marked as Release: $2",ru:"В составе $1 игрок(а) с отметкой «Отказ»: $2",kk:"Негізгі құрамда «Бас тарту» белгісі бар ойыншы саны: $1. $2"}],
+ [/^Media (\d+(?:,\d+)?) \/ 9$/,{en:"Average $1 / 9",ru:"Среднее $1 / 9",kk:"Орташа $1 / 9"}],
+ [/^Nivel medio (\d+(?:,\d+)?) \/ 9$/,{en:"Average level $1 / 9",ru:"Средний уровень $1 / 9",kk:"Орташа деңгей $1 / 9"}]];
 const I18F=t=>{let m;
  if(t.includes(" · ")) return t.split(" · ").map(tr).join(" · ");
  if((m=/^(.+?) ((?:XS|S|M|L|XL|XXL)(?: - (?:S|M|L|XL))? (?:ADULT|KIDS)|\d\d-\d\d)$/.exec(t))) return tr(m[1])+" "+m[2];
@@ -5266,13 +5321,13 @@ const I18F=t=>{let m;
  if((m=/^([+\-]?\d[\d.,%]*)\s+(.+)$/.exec(t))) return m[1]+" "+tr(m[2]);
  return t};
 Object.assign(I18N,{"Galería de fotos":{"en":"Photo gallery","ru":"Фотогалерея"},"Globo de fotos por equipo y tipo":{"en":"Photo globe by team and type","ru":"Глобус фотографий по командам и типам"},"Fotos de ejemplo":{"en":"Sample photos","ru":"Примеры фото"},"No se pudo abrir la galería. Comprueba la conexión.":{"en":"Could not open the gallery. Check your connection.","ru":"Не удалось открыть галерею. Проверьте соединение."}});
-const trCache={en:new Map(),ru:new Map()};
+const trCache={en:new Map(),ru:new Map(),kk:new Map()};
 
 /* ---- idiomas: se traduce la interfaz; los datos de los jugadores quedan como se escribieron ---- */
-const LANGS=[["es","ES"],["en","EN"],["ru","RU"]];
+const LANGS=[["es","ES"],["en","EN"],["ru","RU"],["kk","ҚАЗ"]];
 let LANG=lsGet("kz_lang","es");
 function tr(t){if(LANG==="es"||t==null)return t;t=String(t);const C=trCache[LANG];if(C.has(t))return C.get(t);let o;const d=I18N[t];
-  if(d&&d[LANG])o=d[LANG];else{for(const [re,x] of I18P){if(re.test(t)){o=t.replace(re,x[LANG]);break}}if(o==null)o=I18F(t)}
+  if(d&&(d[LANG]||LANG==="kk"&&d.ru))o=d[LANG]||d.ru;else{for(const [re,x] of I18P){if(re.test(t)){o=t.replace(re,x[LANG]||x.ru);break}}if(o==null)o=I18F(t)}
   C.set(t,o);return o}
 function paintLangs(){const h=LANGS.map(([k,t])=>`<button data-lang="${k}" class="${LANG===k?"on":""}" aria-label="${t}">${t}</button>`).join("");["#langs","#cvlangs"].forEach(id=>{const e=$(id);if(e)e.innerHTML=h});document.documentElement.lang=LANG}
 function setLang(l){LANG=l;lsSet("kz_lang",l);paintLangs();renderYears();render();if($("#modal").classList.contains("on")&&$(".umenu"))userMenu();i18nAll()}
@@ -5324,7 +5379,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="cvform"||!cvFirst
 /* Usuarios y accesos (solo Dirección) */
 var staffList=null,staffSub=false,newAr=new Set();
 var U_AR=["direccion","scouting","tecnico","medico","marketing","almacen","residencia"],U_N={direccion:"Dirección (todo)",scouting:"Scouting",tecnico:"Área de entrenamiento",medico:"Área médica",marketing:"Marketing",almacen:"Almacén (responsable)",residencia:"Residencia, educación y psicología"};
-function staffWatch(){if(staffSub||!isAdmin())return;staffSub=true;firebase.firestore().collection("staff").onSnapshot(sn=>{staffList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nombre||a.id).localeCompare(String(b.nombre||b.id)));const ae=document.activeElement;if(route==="inicio"&&!(ae&&ae.closest&&ae.closest(".ucard")))render()},()=>{staffList=[]})}
+function staffWatch(){if(staffSub||!isAdmin())return;staffSub=true;firebase.firestore().collection("staff").onSnapshot(sn=>{staffList=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.nombre||a.id).localeCompare(String(b.nombre||b.id)));const ae=document.activeElement;if(route==="ajustes"&&!(ae&&ae.closest&&ae.closest(".ucard")))render()},()=>{staffList=[]})}
 var arOf=x=>String(x.area||x.areas||"").split(/[,\s]+/).filter(Boolean);
 function usersCard(){if(typeof U_AR==="undefined"||!U_AR||!uiUser)return "";staffWatch();const me=((firebase.auth().currentUser||{}).email||"").toLowerCase();
   const chips=(id,cur)=>`<div class="uar">${U_AR.map(a=>`<label class="${cur.includes(a)?"on":""}"><input type="checkbox" hidden data-uar="${esc(id)}|${a}"${cur.includes(a)?" checked":""}>${tr(U_N[a])}</label>`).join("")}</div>`;
@@ -5455,6 +5510,8 @@ Object.assign(I18N,{
  "Ver la bienvenida otra vez":{en:"See the welcome again",ru:"Снова открыть приветствие"}});
 Object.assign(I18N,{"Hazla una vez por semana y guárdala en un sitio privado del club.":{"en":"Do it once a week and keep it in a private club location.","ru":"Делайте раз в неделю и храните в закрытом месте клуба."},"La copia lleva datos de menores, médicos y de psicología. Guárdala en un sitio privado del club y no la envíes por chat.":{"en":"The backup contains data on minors, medical and psychology data. Keep it in a private club location and do not send it by chat.","ru":"Копия содержит данные несовершеннолетних, медицинские и психологические данные. Храните её в закрытом месте клуба и не отправляйте в чатах."},"Descargar copia":{"en":"Download backup","ru":"Скачать копию"},"No se pudo descargar.":{"en":"Could not download.","ru":"Не удалось скачать."},"Descarga cancelada.":{"en":"Download cancelled.","ru":"Загрузка отменена."},"Preparando la copia…":{"en":"Preparing the backup…","ru":"Подготовка копии…"},"No se ha creado la copia: no se pudo leer":{"en":"Backup not created: could not read","ru":"Копия не создана: не удалось прочитать"},"Comprueba la conexión e inténtalo otra vez.":{"en":"Check your connection and try again.","ru":"Проверьте соединение и попробуйте снова."},"Copia lista:":{"en":"Backup ready:","ru":"Копия готова:"},"registros. Comprueba que el archivo está en Descargas.":{"en":"records. Check that the file is in Downloads.","ru":"записей. Проверьте, что файл есть в «Загрузках»."},"Última copia:":{"en":"Last backup:","ru":"Последняя копия:"},"Todavía no se ha hecho ninguna copia completa.":{"en":"No full backup has been made yet.","ru":"Полной копии ещё нет."},"Toca guardar una copia de seguridad":{"en":"Time to save a backup","ru":"Пора сохранить резервную копию"},"Ir a la copia":{"en":"Go to backup","ru":"Перейти к копии"},"Archivo no válido":{"en":"Invalid file","ru":"Неверный файл"},"Restaurar copia":{"en":"Restore backup","ru":"Восстановить копию"},"Copia del":{"en":"Backup from","ru":"Копия от"},"registros":{"en":"records","ru":"записей"},"Recuperar lo que falta":{"en":"Recover what is missing","ru":"Вернуть недостающее"},"añade solo lo que ya no está en la app. No cambia nada de lo que hay.":{"en":"adds only what is no longer in the app. Nothing already there changes.","ru":"добавляет только то, чего уже нет в приложении. Остальное не меняется."},"Sustituir por la copia":{"en":"Replace with the backup","ru":"Заменить копией"},"lo que está en los dos sitios vuelve a como estaba en la copia. Se pierden los cambios posteriores.":{"en":"anything in both goes back to how it was in the backup. Later changes are lost.","ru":"совпадающие записи вернутся к состоянию копии. Более поздние изменения пропадут."},"No se restauran accesos, perfiles, firmas ni pedidos de material.":{"en":"Access, profiles, signatures and equipment requests are not restored.","ru":"Доступы, профили, подписи и заявки на инвентарь не восстанавливаются."},"¿Seguro? Se perderán los cambios hechos después de la copia. No se puede deshacer.":{"en":"Are you sure? Changes made after the backup will be lost. This cannot be undone.","ru":"Вы уверены? Изменения после копии пропадут. Отменить нельзя."},"Restaurando…":{"en":"Restoring…","ru":"Восстановление…"},"Restaurados:":{"en":"Restored:","ru":"Восстановлено:"},"Sin tocar:":{"en":"Left as is:","ru":"Без изменений:"},"No se pudieron cargar:":{"en":"Could not be loaded:","ru":"Не удалось загрузить:"},"La app se va a recargar.":{"en":"The app will reload.","ru":"Приложение перезагрузится."},"Recargar":{"en":"Reload","ru":"Перезагрузить"},"Todas las áreas en un archivo: jugadores, médica, entrenamientos, almacén, residencia, marketing y lo demás. No incluye los chats ni «Mi formación», que son privados.":{"en":"All areas in one file: players, medical, training, kit room, residence, marketing and the rest. Chats and “My training” are private and not included.","ru":"Все отделы в одном файле: игроки, медицина, тренировки, склад, резиденция, маркетинг и прочее. Чаты и «Моё обучение» — личные и не входят."},"He olvidado mi contraseña":{"en":"I forgot my password","ru":"Я забыл пароль"},"Demasiados intentos. Espera unos minutos o cambia la contraseña.":{"en":"Too many attempts. Wait a few minutes or change your password.","ru":"Слишком много попыток. Подождите несколько минут или смените пароль."},"No hay conexión. Comprueba internet e inténtalo otra vez.":{"en":"No connection. Check the internet and try again.","ru":"Нет соединения. Проверьте интернет и попробуйте снова."},"Esta cuenta está desactivada. Habla con Dirección.":{"en":"This account is disabled. Contact Management.","ru":"Аккаунт отключён. Обратитесь к руководству."},"Ese correo no está bien escrito.":{"en":"That email is not valid.","ru":"Почта указана неверно."},"Escribe arriba tu correo y vuelve a pulsar.":{"en":"Type your email above and tap again.","ru":"Введите почту выше и нажмите снова."},"Si ese correo tiene cuenta, te llegará un mensaje para poner una contraseña nueva. Mira también en spam. Si no llega, habla con Dirección.":{"en":"If that email has an account, you will get a message to set a new password. Check spam too. If it does not arrive, contact Management.","ru":"Если у этой почты есть аккаунт, придёт письмо для нового пароля. Проверьте спам. Если письма нет, обратитесь к руководству."},"No se pudo enviar el correo. Inténtalo más tarde.":{"en":"The email could not be sent. Try later.","ru":"Не удалось отправить письмо. Попробуйте позже."}});
 Object.assign(I18N,{"Entendido":{en:"Got it",ru:"Понятно"}});
+Object.assign(I18N,{"Más adelante":{"en":"Later on","ru":"Позже","kk":"Алдағы күндер"},"Usuarios y permisos":{"en":"Users and permissions","ru":"Пользователи и доступ","kk":"Пайдаланушылар мен рұқсаттар"},"Dar de alta, quitar accesos y decidir qué ve cada área.":{"en":"Add people, remove access and decide what each area sees.","ru":"Добавлять людей, закрывать доступ и решать, что видит каждый отдел.","kk":"Адам қосу, рұқсатты алып тастау және әр бөлім не көретінін шешу."},"Hoy no tienes nada en la agenda.":{"en":"Nothing on your schedule today.","ru":"На сегодня ничего не запланировано.","kk":"Бүгінге ештеңе жоспарланбаған."},"Pendiente para ti":{"en":"To do","ru":"Ждёт вас","kk":"Сізді күтіп тұр"},"Pasar lista":{"en":"Take attendance","ru":"Отметить посещаемость","kk":"Қатысуды белгілеу"},"Falta la convocatoria":{"en":"Squad list missing","ru":"Нет состава на матч","kk":"Матчқа шақырту жасалмаған"},"Falta el resultado":{"en":"Result missing","ru":"Нет результата","kk":"Нәтиже енгізілмеген"},"Publicación atrasada":{"en":"Overdue post","ru":"Просроченная публикация","kk":"Мерзімі өткен жарияланым"},"Publicar":{"en":"Publish","ru":"Опубликовать","kk":"Жариялау"},"mensaje sin leer":{"en":"unread message","ru":"непрочитанное сообщение","kk":"оқылмаған хабарлама"},"mensajes sin leer":{"en":"unread messages","ru":"непрочитанных сообщений","kk":"оқылмаған хабарлама"}});
+Object.assign(I18N,{"Mañana":{en:"Tomorrow",ru:"Завтра",kk:"Ертең"}});
 </script>
 </body>
 </html>
