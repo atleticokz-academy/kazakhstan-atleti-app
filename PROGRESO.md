@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 💾 v60 (rama `copia-y-acceso`, SIN publicar): copia completa y acceso
+## 💾 v60 (publicada en `main` el 2026-12-22): copia completa y acceso
 - Una sola copia (`exportJson`→`bkRun`, lista `CP_COLS`) desde Exportar y desde el perfil. Lee del servidor; si falla un área no crea archivo. JSON + Excel. Fuera: `chats`, `chatmsgs`, `formacion`, `publico`.
 - Restaurar (`restoreJson`→`bkPut`): «Recuperar lo que falta» o «Sustituir por la copia». No restaura staff, perfiles, leido ni almsol; `log` y `almmov` solo añaden. Admite los dos formatos antiguos.
 - Fecha de la última copia en `settings/copia`; aviso en Inicio (Dirección) a los 7 días. No es automática: hay que pulsar el botón.
