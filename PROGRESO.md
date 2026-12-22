@@ -42,6 +42,13 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## 🏠 v61 (rama `mi-dia`, SIN publicar): «Mi día» y kazajo
+- Inicio: `miDia()` = `miAgenda(d)` (hoy y mañana por horas) + `miPend()` (pendientes; usa `ntItems()`). Se repinta solo si cambia algo.
+- Pantalla nueva `#ajustes` (solo Dirección): usuarios, permisos y copia. `genSummary()` está ahora en Generación.
+- Kazajo (`kk`): el bloque final de `index.html` lo genera `node ../kazajo/unir.js`. NO editarlo a mano: corregir en `kazajo/unir.js` (lista C) o en `kk-N.json` y volver a ejecutarlo desde esta carpeta.
+- Los textos nuevos deben llevar `{en,ru,kk}` en `I18N`. Fechas en kazajo: función propia (Chrome no las trae).
+- Probado sin conexión a datos reales: 7 tipos de usuario, 15 pantallas y 68 pestañas en kazajo a 375 px. Falta: iPhone, PDF en kazajo y revisión de una persona nativa.
+
 ## 💾 v60 (publicada en `main` el 2026-12-22): copia completa y acceso
 - Una sola copia (`exportJson`→`bkRun`, lista `CP_COLS`) desde Exportar y desde el perfil. Lee del servidor; si falla un área no crea archivo. JSON + Excel. Fuera: `chats`, `chatmsgs`, `formacion`, `publico`.
 - Restaurar (`restoreJson`→`bkPut`): «Recuperar lo que falta» o «Sustituir por la copia». No restaura staff, perfiles, leido ni almsol; `log` y `almmov` solo añaden. Admite los dos formatos antiguos.
