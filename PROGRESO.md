@@ -50,6 +50,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - Metodología y Tests físicos pasan a Coordinación. Área nueva `coordinacion` (se guarda siempre junto a `tecnico`); `coE()` decide quién edita. El límite entrenador/coordinador está en la app, no en las reglas.
 - Scouting: mapa 3D en canvas (`mpDraw`, `mpModel`; un bloque = un jugador, altura = nivel), tarjetas (`scCards`), campo en perspectiva (`p3At`, `p3Svg`), menús (`dd`).
 - Movimiento: `mvGo` (View Transitions; si tarda más de 140 ms cambia sin animar). Carga con escudo: `#spl`, `splOn`, `splOff`. Con «reducir movimiento» no se anima.
+- Notificaciones: un dibujo por tipo (`NTY`) y un color por familia (`NFAM`: partidos y torneos, entrenamiento, médica, marketing, gestión). Rojo solo en lo urgente. Un tipo nuevo se añade en `NTY` y en `ntTipo`. Ahora también avisa de torneos.
 - Probado con datos inventados: 8 tipos de usuario, móvil/820/1280 px, 4 idiomas. SIN probar: iPhone real, reglas en Firebase, PDF de evaluación, entrada real con contraseña, `.ics` en un móvil.
 
 ## 🏠 v61 (publicada en `main` el 2026-12-22): «Mi día» y kazajo
