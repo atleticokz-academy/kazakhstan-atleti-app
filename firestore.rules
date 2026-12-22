@@ -168,6 +168,20 @@ service cloud.firestore {
     }
 
     // ===== ENTRENAMIENTO: preparación física (tests, GPS) y metodología (modelo de juego, contenidos por edad) =====
+    // Avisos de lesión: el entrenador los crea; el Área médica da cita, informa y cierra.
+    match /partes/{id} {
+      allow read: if esDireccion() || tiene('tecnico') || tiene('medico');
+      allow create: if esDireccion() || tiene('medico')
+        || (tiene('tecnico') && request.resource.data.estado == 'nuevo' && !('res' in request.resource.data));
+      allow update, delete: if esDireccion() || tiene('medico');
+    }
+    // Documentos con caducidad (solo fecha y enlace). El Área médica solo ve la revisión médica.
+    match /jugdocs/{id} {
+      allow read: if residencia() || (tiene('medico') && resource.data.tipo == 'medica');
+      allow create: if residencia() || (tiene('medico') && request.resource.data.tipo == 'medica');
+      allow update: if residencia() || (tiene('medico') && resource.data.tipo == 'medica' && request.resource.data.tipo == 'medica');
+      allow delete: if residencia() || (tiene('medico') && resource.data.tipo == 'medica');
+    }
     match /pf/{id} {
       allow read: if esDireccion() || tiene('tecnico') || concedido('equipo');
       allow write: if esDireccion() || tiene('tecnico');
