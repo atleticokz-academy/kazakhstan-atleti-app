@@ -1,6 +1,6 @@
 # PROGRESO · nota de relevo
 
-**Última actualización:** 2026-12-21 · **Por:** Claude Code
+**Última actualización:** 2026-12-22 · **Por:** Claude Code
 
 ## 🎯 Objetivo actual
 Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Marketing es interno: NO familias, matrículas ni CRM.
@@ -41,6 +41,13 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Enlaces** (Drive, YouTube, Forms…) en eventos y tareas: campo `links:[{n,u}]`.
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
+
+## 💾 v60 (rama `copia-y-acceso`, SIN publicar): copia completa y acceso
+- Una sola copia (`exportJson`→`bkRun`, lista `CP_COLS`) desde Exportar y desde el perfil. Lee del servidor; si falla un área no crea archivo. JSON + Excel. Fuera: `chats`, `chatmsgs`, `formacion`, `publico`.
+- Restaurar (`restoreJson`→`bkPut`): «Recuperar lo que falta» o «Sustituir por la copia». No restaura staff, perfiles, leido ni almsol; `log` y `almmov` solo añaden. Admite los dos formatos antiguos.
+- Fecha de la última copia en `settings/copia`; aviso en Inicio (Dirección) a los 7 días. No es automática: hay que pulsar el botón.
+- Acceso: «He olvidado mi contraseña» (`#cvforgot`) y errores reales (`authErr`). Los correos de Firebase no llegaron al buzón del club (@atleticodemadrid.com); a Gmail sí.
+- Al crear colecciones nuevas, añadirlas a `CP_COLS`.
 
 ## 🔗 v59 (publicada en `main` de los dos repos el 2026-12-22): app y web unidas
 - App → web: al guardar, `calPub()` copia los partidos a `publico/calendario` (sin logística, lista `CAL_PUB`); la web lo lee por REST sin clave (`leerDatos()`). Si falla, la web usa `data.json`.

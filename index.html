@@ -299,6 +299,8 @@ body.covered{overflow:hidden}
 .cv-mode button.on{border-color:var(--navy);background:var(--navy);color:#fff}
 .cv-err{color:var(--red);font-weight:700;font-size:13px;margin:0}
 .cv-err:empty{display:none}
+.cv-err.ok{color:#1d7a3a}
+.cv-forgot{background:none;border:0;padding:10px;min-height:44px;font:inherit;font-weight:600;color:#262a6b;text-decoration:underline;cursor:pointer}
 .cv-go{padding:13px;font-size:16px;border-radius:12px;margin-top:4px}
 .cv-card .cv-first{margin-top:0;font-size:12px;color:var(--muted)}
 .langs{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px;gap:2px}
@@ -917,6 +919,7 @@ function emptyState(ic,title,text,btn){return `<div class="empty"><div class="em
     <label id="cvnamel" hidden>Nombre<input type="text" id="cvname" autocomplete="name"></label>
     <p class="cv-err" id="cverr"></p>
     <button class="btn red cv-go" type="submit">Entrar</button>
+    <button type="button" class="cv-forgot" id="cvforgot">He olvidado mi contraseña</button>
     <button type="button" class="cv-first" id="cvfirst" hidden>Primer acceso: crear el administrador</button>
    </form>
   </div>
@@ -1283,7 +1286,7 @@ function vInicio(){
    ${canSee("equipo")?`<div class="card"><h2>${tr("Próximas actividades")}</h2>${up.length?`<ul class="lg">${up.slice(0,6).map(e=>`<li><span class="evi" style="--evc:${(EVT[e.tipo]||EVT.evento).c}">${(EVT[e.tipo]||EVT.evento).i}</span><a role="button" tabindex="0" style="cursor:pointer" ${e.ext?`data-goext="${esc(e.gen)}"`:`data-goev="${esc(e.id)}"`} data-noi18n>${esc(evTitle(e))}</a><small>(${esc(e.gen)})</small><time data-noi18n>${esc(fdate(e.fecha))} ${esc(e.hora||"")}</time></li>`).join("")}</ul>`:emptyState("calendario",tr("No hay nada programado"),tr("Cuando el cuerpo técnico añada un entrenamiento o un partido, aparecerá aquí."))}</div>`:""}
    ${canMod("scouting")?`<div class="card actv" style="margin-top:0"><h2>Actividad reciente</h2>${actLog.length?`<ul class="lg">${actLog.slice(0,8).map(logLine).join("")}</ul>`:emptyState("notif",tr("Aún no hay actividad reciente"),tr("Aquí verás quién cambia qué y cuándo. Empieza registrando un informe o un entrenamiento."))}</div>`:""}
   </div>
-  ${isAdmin()?usersCard()+privCard():""}
+  ${isAdmin()?bkWarn()+usersCard()+privCard():""}
   ${canSee("campograma")?`<div style="margin-top:26px">${genSummary()}</div>`:""}`;
 }
 function privCard(){const A=["scouting","tecnico","medico","marketing","almacen"],M=Object.keys(MODS);
@@ -1494,7 +1497,7 @@ function vExport(){
     <select id="pdfsel"><option value="">Elige jugador…</option><optgroup label="Varios (un PDF)">${[...Object.entries(LISTS),["todos","Todos"]].map(([k,t])=>{const n=k==="todos"?pdfList().length:pdfList().filter(p=>listOf(p)===k).length;return n?`<option value="__l:${k}"${pdfSel==="__l:"+k?" selected":""}>${t} (${n})</option>`:""}).join("")}</optgroup>
     ${Object.entries(LISTS).map(([k,t])=>{const L=pdfList().filter(p=>listOf(p)===k);return L.length?`<optgroup label="${t}">${L.map(p=>`<option value="${esc(p.id)}"${pdfSel===p.id?" selected":""}>${esc(p.nombre||"Sin nombre")} · ${esc(p.puesto||"—")}</option>`).join("")}</optgroup>`:""}).join("")}</select></div>
     <button class="btn" data-act="pdf"${pdfSel?"":" disabled"}>Descargar PDF</button></div>
-   ${isAdmin()?`<div class="card"><h2>Copia de seguridad</h2><p class="hint">Todos los datos en un archivo. Se puede volver a cargar.</p><button class="btn ghost" data-act="json">Descargar copia</button>
+   ${isAdmin()?`<div class="card"><h2>Copia de seguridad</h2><p class="hint">${tr("Todas las áreas en un archivo: jugadores, médica, entrenamientos, almacén, residencia, marketing y lo demás. No incluye los chats ni «Mi formación», que son privados.")}</p><p class="hint"><b>${esc(bkTxt())}</b></p><button class="btn ghost" data-act="json">Descargar copia</button>
     <label class="btn ghost" style="display:inline-block;margin-top:6px">Restaurar copia<input type="file" id="restore" accept=".json" hidden></label></div>`:""}
   </div><p class="hint" id="dlnote" style="margin-top:10px"></p>`;
 }
@@ -4063,25 +4066,17 @@ document.addEventListener("click",ev=>{const t=ev.target;if(!t.closest)return;co
 
 /* ================= COPIA COMPLETA (Dirección) ================= */
 // Descarga en un archivo todo lo que hay en la nube. Gratis; conviene hacerla una vez por semana y guardarla en Drive.
-const BK_COLS=["players","events","tasks","medical","staff","perfiles","avisos","leido","incid","salidas","psico","almmov","almsol","almtallas","log"];
-const BK_DOCS=["settings/main","metodo/main","pf/main","residencia/main","educacion/main","calendario/state","coord/plantilla","semaforo/estado","almacen/stock","almacen/kits","almacen/prov"];
 // La misma copia en Excel: una hoja por apartado, una fila por jugador/evento/tarea…, para verla o subirla a Google Sheets.
 const BK_NOM={players:"Jugadores",events:"Eventos y sesiones",tasks:"Tareas",medical:"Médica",staff:"Staff",perfiles:"Perfiles",avisos:"Avisos",leido:"Lecturas",incid:"Incidencias",salidas:"Salidas",psico:"Psicología",almmov:"Almacén movimientos",almsol:"Almacén solicitudes",almtallas:"Almacén tallas",log:"Historial de cambios"};
-function bkXlsx(out){if(typeof XLSX==="undefined")return;const wb=XLSX.utils.book_new(),cell=v=>v==null?"":typeof v==="object"?(v.seconds&&Object.keys(v).length<=2?new Date(v.seconds*1000).toISOString():JSON.stringify(v).slice(0,32000)):v;
+function bkXlsx(out){if(typeof XLSX==="undefined")return;const wb=XLSX.utils.book_new(),cell=v=>v==null?"":typeof v==="string"?v.slice(0,32000):typeof v==="object"?(typeof v.__ts==="number"?new Date(v.__ts).toISOString():v.seconds&&Object.keys(v).length<=2?new Date(v.seconds*1000).toISOString():JSON.stringify(v).slice(0,32000)):v;
   for(const [c,M] of Object.entries(out.col)){const R=Object.entries(M);if(!R.length)continue;const ks=[];for(const [,x] of R)for(const k of Object.keys(x))if(k!=="foto"&&k!=="_p"&&!ks.includes(k))ks.push(k);
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["id",...ks]].concat(R.map(([id,x])=>[id,...ks.map(k=>cell(x[k]))]))),tr(BK_NOM[c]||c).slice(0,31))}
   const D=Object.entries(out.doc);if(D.length)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[tr("Apartado"),tr("Datos")]].concat(D.map(([p,x])=>[p,JSON.stringify(x).slice(0,32000)]))),tr("Otros apartados").slice(0,31));
   save("Copia_completa_KZ_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})]))}
-async function bkFull(){if(!db||!isAdmin())return;toast(tr("Preparando la copia…"));const out={fecha:new Date().toISOString(),col:{},doc:{}};
-  const cl=x=>JSON.parse(JSON.stringify(x));
-  for(const c of BK_COLS){try{const s=await db.collection(c).get();out.col[c]={};s.forEach(d=>{const x=d.data();if(!x._del)out.col[c][d.id]=cl(x)})}catch(_){}}
-  for(const p of BK_DOCS.concat((typeof MK_KEYS!=="undefined"?MK_KEYS:[]).map(k=>"mk/"+k),(typeof CX_KEYS!=="undefined"?CX_KEYS:[]).map(k=>"coord/"+k))){try{const s=await db.doc(p).get();if(s.exists)out.doc[p]=cl(s.data())}catch(_){}}
-  save("Copia_completa_KZ_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(out));
-  try{bkXlsx(out)}catch(_){}try{localStorage.setItem("kz_bk",String(Date.now()))}catch(_){}toast(tr("Copia descargada. Guárdala en Google Drive."))}
-document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("[data-bkfull]")){ev.stopImmediatePropagation();bkFull()}},true);
+document.addEventListener("click",ev=>{if(ev.target.closest&&ev.target.closest("[data-bkfull]")){ev.stopImmediatePropagation();$("#modal").classList.remove("on");exportJson()}},true);
 if(typeof profOpen==="function"){const _po5=profOpen;profOpen=function(){_po5();if(!isAdmin())return;const st=$("#modalbox .profst");if(!st||$("#modalbox [data-bkfull]"))return;
-  let last=0;try{last=+localStorage.getItem("kz_bk")||0}catch(_){}const d=last?Math.floor((Date.now()-last)/864e5):null;
-  st.insertAdjacentHTML("afterend",`<button type="button" class="fmbtn" data-bkfull><span>💾</span><span><b>${tr("Copia completa de la app")}</b><small>${d===null?tr("Nunca hecha en este aparato. Hazla una vez por semana y guárdala en Google Drive."):d>=7?tr("Hace más de una semana. Toca para hacer otra."):tr("Hecha hace poco. La siguiente, dentro de una semana.")}</small></span></button>`)}}
+  bkLoad();const d=bkDays();
+  st.insertAdjacentHTML("afterend",`<button type="button" class="fmbtn" data-bkfull><span>💾</span><span><b>${tr("Copia completa de la app")}</b><small>${d===null?tr("Hazla una vez por semana y guárdala en un sitio privado del club."):d>=7?tr("Hace más de una semana. Toca para hacer otra."):tr("Hecha hace poco. La siguiente, dentro de una semana.")}</small></span></button>`)}}
 /* ================= COORDINACIÓN (sección principal) ================= */
 const CX0={inst:{salas:["Sala multimedia"],bloq:[],res:[]},pers:{staff:{},sust:[],material:{}},disp:{},even:[],reu:[],av:[]};
 let cx=JSON.parse(JSON.stringify(CX0)),cxT={},cxView="panel",hrView="semana",hrDay=null,hrMonth=null,calView="lista",calTeam="";
@@ -4830,11 +4825,72 @@ function exportXlsx(){
   const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   save("Scouting_KZ_"+new Date().toISOString().slice(0,10)+".xlsx",new Blob([out]));
 }
-function exportJson(){save("Scouting_KZ_copia_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({players,settings},null,1))}
+/* ===== v60 · COPIA DE SEGURIDAD COMPLETA =====
+   Guarda todas las colecciones que puede leer Dirección, leídas del servidor. Si falla una, no se crea el archivo: una copia a medias engaña.
+   Se abre desde Exportar y desde el perfil. Fuera: chats y «Mi formación» (privados de cada persona) y la copia pública del calendario (se rehace sola). */
+const CP_COLS=["players","medical","semaforo","events","tasks","calendario","coord","settings","mk","almacen","almmov","almsol","almtallas","pf","metodo","residencia","educacion","psico","salidas","voz","incid","avisos","leido","log","basicos","perfiles","staff"];
+// No se pueden volver a cargar: accesos (seguridad), perfiles y firmas (cada uno solo escribe lo suyo) y pedidos ya tramitados.
+const CP_NO=["staff","perfiles","leido","almsol"];
+// Historiales: solo se añade lo que falte, nunca se cambia lo que hay.
+const CP_ADD=["log","almmov"];
+let bkBusy=false,bkLast;
+const bkEnc=v=>v&&typeof v==="object"?(typeof v.toMillis==="function"?{__ts:v.toMillis()}:Array.isArray(v)?v.map(bkEnc):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,bkEnc(x)]))):v;
+const bkDec=v=>v&&typeof v==="object"?(typeof v.__ts==="number"&&Object.keys(v).length===1?firebase.firestore.Timestamp.fromMillis(v.__ts):Object.keys(v).length===2&&typeof v.seconds==="number"&&typeof v.nanoseconds==="number"?firebase.firestore.Timestamp.fromMillis(v.seconds*1000):Array.isArray(v)?v.map(bkDec):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,bkDec(x)]))):v;
+const bkNote=t=>{const e=$("#dlnote");if(e)e.textContent=t;else toast(t)};
+// Resultado en una ventana: el texto pequeño se borra al repintar la pantalla
+const bkEnd=t=>{bkNote("");ask(t,tr("Entendido"),()=>{});const c=$("#modalbox [data-m=no]");if(c)c.remove()};
+function exportJson(){if(!isAdmin()||bkBusy)return;ask(tr("La copia lleva datos de menores, médicos y de psicología. Guárdala en un sitio privado del club y no la envíes por chat."),tr("Descargar copia"),bkRun)}
+async function bkRun(){
+  if(!db||!dlns){bkNote(tr("No se pudo descargar."));return}
+  bkBusy=true;const cols={};let n=0;
+  try{for(const [i,c] of CP_COLS.entries()){bkNote(tr("Preparando la copia…")+" "+(i+1)+"/"+CP_COLS.length);
+      let sn;try{sn=await db.collection(c).get({source:"server"})}catch(e){console.error("copia",c,e);bkEnd(tr("No se ha creado la copia: no se pudo leer")+" «"+c+"». "+tr("Comprueba la conexión e inténtalo otra vez."));return}
+      cols[c]={};for(const d of sn.docs){const x=d.data();if(x&&x._del)continue;cols[c][d.id]=bkEnc(x);n++}}
+    const now=new Date().toISOString(),name="Atletico_KZ_copia_completa_"+now.slice(0,10)+".json";
+    try{await dlns.save({filename:name,data:JSON.stringify({tipo:"kz-copia",v:2,fecha:now,por:uiUser||"",total:n,cols})})}
+    catch(e){bkEnd(e&&e.code==="declined"?tr("Descarga cancelada."):tr("No se pudo descargar."));return}
+    try{await db.doc("settings/copia").set({t:now,por:uiUser||"",n});bkLast=now}catch(_){}
+    try{const o={col:{},doc:{}};for(const c of CP_COLS){if(BK_NOM[c])o.col[c]=cols[c];else if(c!=="voz")for(const [id,x] of Object.entries(cols[c]))o.doc[c+"/"+id]=x}bkXlsx(o)}catch(e){console.warn("copia excel",e)}
+    if(route==="exportar"||route==="inicio")render();
+    bkEnd(tr("Copia lista:")+" "+n+" "+tr("registros. Comprueba que el archivo está en Descargas."))}
+  finally{bkBusy=false}}
+// Fecha de la última copia (solo Dirección)
+function bkLoad(){if(bkLast!==undefined||!db||!isAdmin())return;bkLast=null;db.doc("settings/copia").get().then(d=>{bkLast=(d.exists&&(d.data()||{}).t)||"";if(route==="inicio"||route==="exportar")render()}).catch(()=>{})}
+const bkDays=()=>bkLast?Math.floor((Date.now()-new Date(bkLast))/864e5):null;
+function bkTxt(){bkLoad();if(bkLast===null||bkLast===undefined)return "";return bkLast?tr("Última copia:")+" "+new Date(bkLast).toLocaleDateString():tr("Todavía no se ha hecho ninguna copia completa.")}
+function bkWarn(){bkLoad();if(bkLast===null||bkLast===undefined)return "";const d=bkDays();if(d!==null&&d<7)return "";
+  return `<div class="card" style="margin-top:16px"><b>${tr("Toca guardar una copia de seguridad")}</b><p class="hint">${esc(bkTxt())}</p><a class="btn red" href="#exportar">${tr("Ir a la copia")}</a></div>`}
 function fixFotos(F){const L=Object.values(players).filter(p=>typeof p.foto==="string"&&F[p.foto]);
   if(!L.length){toast(tr("No hay fotos pendientes de cargar"));return}
   ask(tr("Cargar las fotos de")+" "+L.length+" "+tr("jugadores. Se guardan dentro de la base de datos, protegidas con usuario y contraseña."),tr("Cargar"),async()=>{noLog=true;try{for(const p of L){p.foto=F[p.foto];await flush(p.id)}}finally{noLog=false}toast(tr("Fotos cargadas"));render()})}
-async function restoreJson(file){try{const d=JSON.parse(await file.text());if(d.fotos&&!d.players){fixFotos(d.fotos);return}if(!d.players)throw 0;ask(`Cargar ${Object.keys(d.players).length} jugadores de la copia. Los que tengan el mismo ID se sobrescriben.`,"Cargar",async()=>{noLog=true;try{for(const [id,p] of Object.entries(d.players)){players[id]=p;await flush(id)}}finally{noLog=false}if(d.settings){settings={...settings,...d.settings};saveSettings()}toast("Copia cargada");render()})}catch(e){toast("Archivo no válido")}}
+async function restoreJson(file){
+  if(!isAdmin()||bkBusy)return;let d;
+  try{d=JSON.parse(await file.text())}catch(_){toast(tr("Archivo no válido"));return}
+  if(d&&d.fotos&&!d.players&&!d.cols){fixFotos(d.fotos);return}
+  // Copias antiguas: solo jugadores y ajustes
+  const cols=d&&d.tipo==="kz-copia"&&d.cols?d.cols:d&&d.col?cpViejo(d):d&&d.players?{players:d.players,...(d.settings?{settings:{main:d.settings}}:{})}:null;
+  if(!cols){toast(tr("Archivo no válido"));return}
+  const T=CP_COLS.filter(c=>!CP_NO.includes(c)&&cols[c]&&typeof cols[c]==="object").map(c=>[c,Object.entries(cols[c]).filter(([id,x])=>id&&!id.includes("/")&&x&&typeof x==="object"&&!(c==="settings"&&(id==="fundador"||id==="copia")))]).filter(x=>x[1].length);
+  const n=T.reduce((a,x)=>a+x[1].length,0),np=Object.keys(cols.players||{}).length;
+  if(!n){toast(tr("Archivo no válido"));return}
+  $("#modalbox").innerHTML=`<h2 style="margin-top:0">${tr("Restaurar copia")}</h2><p>${d.fecha?tr("Copia del")+" <b>"+esc(new Date(d.fecha).toLocaleString())+"</b>. ":""}${n} ${tr("registros")}, ${np} ${tr("jugadores")}.</p>
+   <p><b>${tr("Recuperar lo que falta")}</b>: ${tr("añade solo lo que ya no está en la app. No cambia nada de lo que hay.")}</p>
+   <p><b>${tr("Sustituir por la copia")}</b>: ${tr("lo que está en los dos sitios vuelve a como estaba en la copia. Se pierden los cambios posteriores.")}</p>
+   <p class="hint">${tr("No se restauran accesos, perfiles, firmas ni pedidos de material.")}</p>
+   <div class="toolbar" style="justify-content:flex-end;margin:0;flex-wrap:wrap"><button class="btn ghost" data-bk="no">${tr("Cancelar")}</button><button class="btn ghost" data-bk="all" style="color:var(--red);border-color:var(--red)">${tr("Sustituir por la copia")}</button><button class="btn red" data-bk="add">${tr("Recuperar lo que falta")}</button></div>`;
+  $("#modal").classList.add("on");
+  $("#modal").onclick=e=>{const b=e.target.closest("[data-bk]");if(!b)return;const m=b.dataset.bk;$("#modal").classList.remove("on");
+    if(m==="add")bkPut(T,false);if(m==="all")ask(tr("¿Seguro? Se perderán los cambios hechos después de la copia. No se puede deshacer."),tr("Sustituir por la copia"),()=>bkPut(T,true))}}
+// Copias hechas antes de la v60 desde el perfil: colecciones por un lado y documentos sueltos por otro
+function cpViejo(d){const o={...d.col};for(const [p,x] of Object.entries(d.doc||{})){const [c,id]=p.split("/");(o[c]=o[c]||{})[id]=x}return o}
+async function bkPut(T,over){
+  if(bkBusy)return;bkBusy=true;let ok=0,igual=0,mal=0;
+  try{for(const [c,L] of T){bkNote(tr("Restaurando…")+" "+c);
+      let cur;try{cur=new Set((await db.collection(c).get({source:"server"})).docs.filter(x=>!(x.data()||{})._del).map(x=>x.id))}catch(e){console.error("restaurar",c,e);mal+=L.length;continue}
+      const W=L.filter(([id])=>!cur.has(id)||(over&&!CP_ADD.includes(c)));igual+=L.length-W.length;
+      for(let i=0;i<W.length;i+=20)await Promise.all(W.slice(i,i+20).map(async([id,x])=>{try{const v=bkDec(x);delete v.upd;await db.doc(c+"/"+id).set(v);ok++}catch(e){console.error("restaurar",c,id,e);mal++}}))}}
+  finally{bkBusy=false}
+  ask(tr("Restaurados:")+" "+ok+" · "+tr("Sin tocar:")+" "+igual+(mal?" · "+tr("No se pudieron cargar:")+" "+mal:"")+". "+tr("La app se va a recargar."),tr("Recargar"),()=>location.reload())}
 async function copyCamp(){
   compute();const lines=[];for(const y of YEARS){const L=Object.values(players).filter(p=>p.gen==y);if(!L.length)continue;lines.push(`// ===== ${y} =====`);
    for(const p of L){const I=cache.info[p.id];lines.push(`// ${p.nombre} (${p.puesto||"—"})\nclasif:{funcion:${JSON.stringify(p.funcion||"")}, biotipo:${JSON.stringify(I.bio)}, motor:${JSON.stringify(I.motor||"")}, madurez:${JSON.stringify(I.mi.mad||"")}, trimestre:${JSON.stringify(I.trim)}, aprendizaje:${JSON.stringify(p.apren?String(p.apren):"")}},`)}
@@ -5092,10 +5148,18 @@ function applyMode(){document.body.classList.toggle("mob",uiMode==="mob");const 
   const u=$("#ubtn");if(u)u.innerHTML=`${typeof uAv==="function"?uAv(typeof chatMe==="function"?chatMe():uiUser,26):`<span class="uav">${esc(initials(uiUser))}</span>`}<span class="un">${esc(uiUser.split(" ")[0]||tr("Entrar"))}</span><span class="uch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></span>`;tabLast="";tabMark()}
 function showCover(){const c=$("#cover");c.hidden=false;document.body.classList.add("covered");cvMode=uiMode;paintCover();setTimeout(()=>{const u=$("#cvuser");if(u&&!u.value)u.focus()},50)}
 function paintCover(){document.querySelectorAll("[data-cvmode]").forEach(b=>b.classList.toggle("on",b.dataset.cvmode===cvMode));paintLangs()}
+function authErr(err){const c=(err&&err.code)||"";return tr(c==="auth/too-many-requests"?"Demasiados intentos. Espera unos minutos o cambia la contraseña.":c==="auth/network-request-failed"?"No hay conexión. Comprueba internet e inténtalo otra vez.":c==="auth/user-disabled"?"Esta cuenta está desactivada. Habla con Dirección.":c==="auth/invalid-email"?"Ese correo no está bien escrito.":"Correo o contraseña incorrectos")}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("#cvforgot");if(!b)return;const m=$("#cverr"),u=$("#cvuser").value.trim().toLowerCase();m.classList.remove("ok");
+  if(!u){m.textContent=tr("Escribe arriba tu correo y vuelve a pulsar.");$("#cvuser").focus();return}
+  b.disabled=true;m.textContent="…";
+  try{const a=firebase.auth();try{a.languageCode=LANG}catch(_){}await a.sendPasswordResetEmail(u);throw{code:"ok"}}
+  // Mismo mensaje exista o no la cuenta: así nadie averigua quién tiene acceso.
+  catch(err){const c=(err&&err.code)||"";if(c==="ok"||c==="auth/user-not-found"){m.classList.add("ok");m.textContent=tr("Si ese correo tiene cuenta, te llegará un mensaje para poner una contraseña nueva. Mira también en spam. Si no llega, habla con Dirección.")}else m.textContent=c==="auth/too-many-requests"||c==="auth/network-request-failed"||c==="auth/invalid-email"?authErr(err):tr("No se pudo enviar el correo. Inténtalo más tarde.")}
+  finally{b.disabled=false}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="cvform")return;e.preventDefault();const u=$("#cvuser").value.trim().toLowerCase(),pw=$("#cvpass").value;
   if(!u){$("#cverr").textContent=tr("Escribe tu correo");return}
-  const go=$(".cv-go");go.disabled=true;$("#cverr").textContent="";uiMode=cvMode;lsSet("kz_mode",uiMode);
-  try{await firebase.auth().signInWithEmailAndPassword(u,pw)}catch(err){$("#cverr").textContent=tr("Correo o contraseña incorrectos");$("#cvpass").value="";$("#cvpass").focus()}finally{go.disabled=false}});
+  const go=$(".cv-go");go.disabled=true;$("#cverr").classList.remove("ok");$("#cverr").textContent="";uiMode=cvMode;lsSet("kz_mode",uiMode);
+  try{await firebase.auth().signInWithEmailAndPassword(u,pw)}catch(err){$("#cverr").textContent=authErr(err);$("#cvpass").value="";$("#cvpass").focus()}finally{go.disabled=false}});
 document.addEventListener("click",e=>{const m=e.target.closest("[data-cvmode]");if(m){cvMode=m.dataset.cvmode;paintCover();return}
   const l=e.target.closest("[data-lang]");if(l){setLang(l.dataset.lang);return}
   const a=e.target.closest('[data-act="umenu"]');if(a){if(uiUser)userMenu();else showCover();return}},true);
@@ -5389,6 +5453,8 @@ Object.assign(I18N,{
  "Escribe a cualquier persona del staff desde el chat. En tu perfil puedes volver a ver esta bienvenida.":{en:"Message anyone on the staff from the chat. You can see this welcome again from your profile.",ru:"Пишите любому сотруднику в чате. Это приветствие можно снова открыть в профиле."},
  "Saltar":{en:"Skip",ru:"Пропустить"},"Siguiente":{en:"Next",ru:"Далее"},"Empezar":{en:"Start",ru:"Начать"},
  "Ver la bienvenida otra vez":{en:"See the welcome again",ru:"Снова открыть приветствие"}});
+Object.assign(I18N,{"Hazla una vez por semana y guárdala en un sitio privado del club.":{"en":"Do it once a week and keep it in a private club location.","ru":"Делайте раз в неделю и храните в закрытом месте клуба."},"La copia lleva datos de menores, médicos y de psicología. Guárdala en un sitio privado del club y no la envíes por chat.":{"en":"The backup contains data on minors, medical and psychology data. Keep it in a private club location and do not send it by chat.","ru":"Копия содержит данные несовершеннолетних, медицинские и психологические данные. Храните её в закрытом месте клуба и не отправляйте в чатах."},"Descargar copia":{"en":"Download backup","ru":"Скачать копию"},"No se pudo descargar.":{"en":"Could not download.","ru":"Не удалось скачать."},"Descarga cancelada.":{"en":"Download cancelled.","ru":"Загрузка отменена."},"Preparando la copia…":{"en":"Preparing the backup…","ru":"Подготовка копии…"},"No se ha creado la copia: no se pudo leer":{"en":"Backup not created: could not read","ru":"Копия не создана: не удалось прочитать"},"Comprueba la conexión e inténtalo otra vez.":{"en":"Check your connection and try again.","ru":"Проверьте соединение и попробуйте снова."},"Copia lista:":{"en":"Backup ready:","ru":"Копия готова:"},"registros. Comprueba que el archivo está en Descargas.":{"en":"records. Check that the file is in Downloads.","ru":"записей. Проверьте, что файл есть в «Загрузках»."},"Última copia:":{"en":"Last backup:","ru":"Последняя копия:"},"Todavía no se ha hecho ninguna copia completa.":{"en":"No full backup has been made yet.","ru":"Полной копии ещё нет."},"Toca guardar una copia de seguridad":{"en":"Time to save a backup","ru":"Пора сохранить резервную копию"},"Ir a la copia":{"en":"Go to backup","ru":"Перейти к копии"},"Archivo no válido":{"en":"Invalid file","ru":"Неверный файл"},"Restaurar copia":{"en":"Restore backup","ru":"Восстановить копию"},"Copia del":{"en":"Backup from","ru":"Копия от"},"registros":{"en":"records","ru":"записей"},"Recuperar lo que falta":{"en":"Recover what is missing","ru":"Вернуть недостающее"},"añade solo lo que ya no está en la app. No cambia nada de lo que hay.":{"en":"adds only what is no longer in the app. Nothing already there changes.","ru":"добавляет только то, чего уже нет в приложении. Остальное не меняется."},"Sustituir por la copia":{"en":"Replace with the backup","ru":"Заменить копией"},"lo que está en los dos sitios vuelve a como estaba en la copia. Se pierden los cambios posteriores.":{"en":"anything in both goes back to how it was in the backup. Later changes are lost.","ru":"совпадающие записи вернутся к состоянию копии. Более поздние изменения пропадут."},"No se restauran accesos, perfiles, firmas ni pedidos de material.":{"en":"Access, profiles, signatures and equipment requests are not restored.","ru":"Доступы, профили, подписи и заявки на инвентарь не восстанавливаются."},"¿Seguro? Se perderán los cambios hechos después de la copia. No se puede deshacer.":{"en":"Are you sure? Changes made after the backup will be lost. This cannot be undone.","ru":"Вы уверены? Изменения после копии пропадут. Отменить нельзя."},"Restaurando…":{"en":"Restoring…","ru":"Восстановление…"},"Restaurados:":{"en":"Restored:","ru":"Восстановлено:"},"Sin tocar:":{"en":"Left as is:","ru":"Без изменений:"},"No se pudieron cargar:":{"en":"Could not be loaded:","ru":"Не удалось загрузить:"},"La app se va a recargar.":{"en":"The app will reload.","ru":"Приложение перезагрузится."},"Recargar":{"en":"Reload","ru":"Перезагрузить"},"Todas las áreas en un archivo: jugadores, médica, entrenamientos, almacén, residencia, marketing y lo demás. No incluye los chats ni «Mi formación», que son privados.":{"en":"All areas in one file: players, medical, training, kit room, residence, marketing and the rest. Chats and “My training” are private and not included.","ru":"Все отделы в одном файле: игроки, медицина, тренировки, склад, резиденция, маркетинг и прочее. Чаты и «Моё обучение» — личные и не входят."},"He olvidado mi contraseña":{"en":"I forgot my password","ru":"Я забыл пароль"},"Demasiados intentos. Espera unos minutos o cambia la contraseña.":{"en":"Too many attempts. Wait a few minutes or change your password.","ru":"Слишком много попыток. Подождите несколько минут или смените пароль."},"No hay conexión. Comprueba internet e inténtalo otra vez.":{"en":"No connection. Check the internet and try again.","ru":"Нет соединения. Проверьте интернет и попробуйте снова."},"Esta cuenta está desactivada. Habla con Dirección.":{"en":"This account is disabled. Contact Management.","ru":"Аккаунт отключён. Обратитесь к руководству."},"Ese correo no está bien escrito.":{"en":"That email is not valid.","ru":"Почта указана неверно."},"Escribe arriba tu correo y vuelve a pulsar.":{"en":"Type your email above and tap again.","ru":"Введите почту выше и нажмите снова."},"Si ese correo tiene cuenta, te llegará un mensaje para poner una contraseña nueva. Mira también en spam. Si no llega, habla con Dirección.":{"en":"If that email has an account, you will get a message to set a new password. Check spam too. If it does not arrive, contact Management.","ru":"Если у этой почты есть аккаунт, придёт письмо для нового пароля. Проверьте спам. Если письма нет, обратитесь к руководству."},"No se pudo enviar el correo. Inténtalo más tarde.":{"en":"The email could not be sent. Try later.","ru":"Не удалось отправить письмо. Попробуйте позже."}});
+Object.assign(I18N,{"Entendido":{en:"Got it",ru:"Понятно"}});
 </script>
 </body>
 </html>
