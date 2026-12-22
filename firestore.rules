@@ -91,6 +91,12 @@ service cloud.firestore {
       allow delete: if esStaff() && correo() in resource.data.miembros
         && resource.data.t is number && resource.data.t < request.time.toMillis() - 604800000;
     }
+    // Copia pública del calendario: la lee la web sin iniciar sesión. Solo partidos; sin logística ni jugadores.
+    match /publico/calendario {
+      allow read: if true;
+      allow create, update: if (esDireccion() || tiene('tecnico'))
+        && request.resource.data.keys().hasOnly(['savedAt', 'json']) && request.resource.data.json is string;
+    }
     // Calendario oficial de partidos (Coordinación → Partidos y Logística).
     match /calendario/{id} {
       allow read: if esStaff();

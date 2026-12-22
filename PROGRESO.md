@@ -42,10 +42,17 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## 🔗 v59 (rama `union-calendario` aquí + rama `union-app` en `kz-calendar`, SIN publicar): app y web unidas
+- App → web: al guardar, `calPub()` copia los partidos a `publico/calendario` (sin logística, lista `CAL_PUB`); la web lo lee por REST sin clave (`leerDatos()`). Si falla, la web usa `data.json`.
+- Calendario de Claude → `data.json` → app: `calUnir()` mezcla partido a partido; si cambió en los dos, vale la app. **Misma función en los dos repos: cambiar las dos.**
+- El calendario de Claude NO recibe lo de la app. Sitio principal para poner partidos: la app.
+- Orden al publicar: 1) pegar `firestore.rules` en Firebase (bloque nuevo `publico`), 2) subir los dos repos, 3) abrir la app con Dirección o Técnico.
+- Prueba: `muestras/calendario-prueba/` (con `#sinapp` simula que la app no responde).
+
 ## ⚽ v58 (publicada en `main` el 2026-12-21): elegir partido como en la web del calendario
 - Coordinación → Partidos → «+ Partido» abre `calMatch()`: país, club con buscador y escudo, año y letra del rival, campo o región, hora/fecha por confirmar, competición, resultado, equipación, árbitro, directo y nota. Torneo y vacaciones siguen con `calForm()`.
 - `clubes.json` (países, clubes, regiones) sale de `kz-calendar`; si cambia, subir `C` en `sw.js`. Los escudos se leen de `kz-calendar/crests.json`.
-- **Ojo:** la app guarda en `calendario/state` y la web del calendario lee `kz-calendar/data.json`. NO están unidas: al guardar un partido en la app, la web no cambia, y desde entonces la app deja de leer los cambios de la web. Los equipos B no salen en la app (`calFrom` los quita).
+- Los equipos B no salen en la app (`calFrom` los quita), pero se conservan.
 
 ## 🛠️ v57 (publicada en `main` el 2026-12-21): 3 fallos
 - **Lista básica** `basicos/lista` (nombre, equipo, puesto, dorsal): Médica, Almacén y Marketing la reciben en `players` porque no pueden leer las fichas. La actualiza sola `basPush()` desde aparatos de Dirección, Scouting o Cuerpo técnico. **Hay que pegar `firestore.rules` en Firebase** (bloque `/basicos`) y que Dirección abra la app una vez.
