@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 🔗 v59 (rama `union-calendario` aquí + rama `union-app` en `kz-calendar`, SIN publicar): app y web unidas
+## 🔗 v59 (publicada en `main` de los dos repos el 2026-12-22): app y web unidas
 - App → web: al guardar, `calPub()` copia los partidos a `publico/calendario` (sin logística, lista `CAL_PUB`); la web lo lee por REST sin clave (`leerDatos()`). Si falla, la web usa `data.json`.
 - Calendario de Claude → `data.json` → app: `calUnir()` mezcla partido a partido; si cambió en los dos, vale la app. **Misma función en los dos repos: cambiar las dos.**
 - El calendario de Claude NO recibe lo de la app. Sitio principal para poner partidos: la app.
