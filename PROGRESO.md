@@ -1,6 +1,6 @@
 # PROGRESO · nota de relevo
 
-**Última actualización:** 2026-12-22 · **Por:** Claude Code
+**Última actualización:** 2026-12-24 · **Por:** Claude Code
 
 ## 🎯 Objetivo actual
 Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Marketing es interno: NO familias, matrículas ni CRM.
@@ -43,6 +43,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
 ## v65 (publicada en `main` el 2026-12-24)
+- v66 (rama `diseno-formal`, SIN publicar): aspecto formal. Letra IBM Plex Sans, marino/gris, rojo solo para acciones y avisos, esquinas de 4-8 px, sin degradados. Los emojis del código se pintan como iconos de línea (`EMI`/`emT` al final de `index.html`); añadir ahí los nuevos. Marketing conserva su portada. Falta el visto bueno.
 - **Una sola forma de elegir equipo:** fila fija `#tmrow` bajo la cabecera (`renderYears`, `tmCfg`, `tmSync`, `tmSet`). `tmAll` = «Todos», `year` = equipo; se guardan en `kz_tmall` y `kz_year`. `tmCfg()` decide por pantalla: null / one / all. Quitados los demás selectores (no añadir otros; los de los formularios se quedan).
 - **Menú de dos niveles** `nv2` en Scouting (Campo, Captación, Análisis, Más) y Entrenamiento (`EQG`: Planificación, Partidos, Jugadores, Recursos).
 - **Barra de abajo en móvil:** `applyMode` saca `#tabs` de la cabecera sticky y la cuelga de `<body>`. Causa probable de que desapareciera en iPhone; FALTA confirmarlo en un iPhone real.
