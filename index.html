@@ -1270,17 +1270,40 @@ function saveSettings(){ if(!db) return; clearTimeout(sTimer); sTimer=setTimeout
 function setStatus(k,t){const e=$("#st");if(e) e.innerHTML=`<span class="dot ${k}"></span>${esc(t)}`}
 
 /* ================= VISTAS ================= */
-function renderYears(){
-  $("#years").innerHTML=YEARS.map(y=>`<button class="chip${y===year?" on":""}" data-year="${y}">${["equipo","marketing"].includes(route)?teamName(y):"Generación "+y}</button>`).join("")+`<span class="status" id="st">${dbOK?'<span class="dot ok"></span>Datos guardados en la nube':'<span class="dot warn"></span>Conectando…'}</span>`;
-}
+/* v65 · UNA sola forma de elegir equipo: la fila fija bajo la cabecera. tmAll = «Todos»; year = el equipo. Se recuerda al cambiar de pantalla.
+   tmCfg() dice qué ofrece cada pantalla: null (no depende del equipo), "one" (siempre un equipo) o "all" (también «Todos»). */
+var tmAll=true,tmPick=false;try{const v=localStorage.getItem("kz_tmall");if(v!=null){tmAll=v==="1";tmPick=true}}catch(e){}
+function tmCfg(){const r=route;
+  if(["campograma","jugadores","necesidades","generacion","j360"].includes(r))return "one";
+  if(r==="seguimiento"||r==="mapa")return "all";
+  if(r==="inicio")return uiUser?"all":null;
+  if(r==="documentos")return jdVe()?"all":null;
+  if(r==="medica")return medPid&&players[medPid]?null:"all";
+  if(r==="residencia")return ["res","edu","psi"].includes(rxView)?"all":null;
+  if(r==="almacen")return alView==="tallas"?"one":null;
+  if(r==="coordinacion")return cxView==="partidos"?"all":cxView==="fisico"||(cxView==="metodo"&&coSub.metodo==="mmeso")?"one":null;
+  if(r==="equipo"){if((taskOpen&&tasks[taskOpen])||(evOpen&&evs[evOpen]))return null;return ["cal","agenda"].includes(eqView)?"all":["part","minutos","les","eval"].includes(eqView)?"one":null}
+  return null}
+function tmYears(){if(route==="almacen"&&!almE()&&!isAdmin()){const m=ntMyTeams();if(m.length)return m}return YEARS}
+function tmSync(){if(!tmPick){const m=ntMyTeams();if(m.length===1){year=m[0];tmAll=false;tmPick=true;try{localStorage.setItem("kz_tmall","0");localStorage.setItem("kz_year",year)}catch(e){}}}
+  mapAll=sgAll=wkAll=tmAll;medYear=rxGen=jdY=dvT=tmAll?0:+year;calTeam=tmAll?"":String(year);alTg=+year}
+function tmSet(v){tmPick=true;if(v)year=+v;tmAll=!v;try{localStorage.setItem("kz_tmall",tmAll?"1":"0");localStorage.setItem("kz_year",year)}catch(e){}}
+function renderYears(){tmSync();const c=tmCfg(),box=$("#years").parentElement;box.style.display=c?"":"none";
+  if(!$("#tmrow"))$("#years").innerHTML='<div id="tmrow" role="group"></div><span class="status" id="st">'+(dbOK?'<span class="dot ok"></span>Datos guardados en la nube':'<span class="dot warn"></span>Conectando…')+'</span>';
+  if(!c)return;const Y=tmYears(),all=c==="all",on=all&&tmAll?0:Y.includes(+year)?+year:Y[0],mine=route==="inicio"&&ntMyTeams().length;
+  const w=$("#tmrow");w.setAttribute("aria-label",tr("Elegir equipo"));w.innerHTML=(all?[0]:[]).concat(Y).map(y=>`<button type="button" class="tmb${y===on?" on":""}" data-tm="${y}" aria-pressed="${y===on}" style="--tc:${y?tcol(y):"#282a6f"}"${y?" data-noi18n":""}>${y||tr(mine?"Mis equipos":"Todos")}</button>`).join("")}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-tm]");if(!b)return;ev.stopImmediatePropagation();ddO="";tmSet(+b.dataset.tm);render()},true);
+// menú de dos niveles, igual en Scouting y en Entrenamiento: apartado arriba, pantallas de ese apartado debajo
+function nv2(G,cur,at){const g=G.find(x=>x[2].some(v=>v[0]===cur))||G[0],T=(k,cls,on,h)=>at==="href"?`<a class="${cls}${on?" on":""}"${on?' aria-current="page"':""} href="#${k}">${h}</a>`:`<button type="button" class="${cls}${on?" on":""}"${on?' aria-current="page"':""} data-eqv="${k}">${h}</button>`;
+  return `<nav class="eqnav nv2" style="--n:${G.length}">${G.map(x=>T(x[2][0][0],"",x===g,`<span aria-hidden="true">${x[0]}</span>${tr(x[1])}`)).join("")}</nav>${g[2].length>1?`<div class="seg sm nv3">${g[2].map(v=>T(v[0],"",v[0]===cur,tr(v[1]))).join("")}</div>`:""}`}
 function render(){
-  compute();document.body.classList.toggle("no-sc",!canMod("scouting"));document.body.classList.toggle("r-chat",route==="chat");document.body.classList.toggle("r-sc",["campograma","jugadores","necesidades","seguimiento","comparar","generacion","mapa"].includes(route));document.body.classList.toggle("r-marketing",route==="marketing");document.body.classList.toggle("r-almacen",route==="almacen");document.body.classList.toggle("r-residencia",route==="residencia");document.querySelectorAll("#years [data-year]").forEach(b=>{const y=+b.dataset.year;b.textContent=["equipo","marketing"].includes(route)?teamName(y):tr("Generación")+" "+y});{const sp=document.querySelector('#tabs a[href="#equipo"] span');if(sp)sp.textContent=tr(ownsMod("equipo")?"Entrenamiento":"Calendario")}
+  compute();document.body.classList.toggle("no-sc",!canMod("scouting"));document.body.classList.toggle("r-chat",route==="chat");document.body.classList.toggle("r-sc",["campograma","jugadores","necesidades","seguimiento","comparar","generacion","mapa"].includes(route));document.body.classList.toggle("r-marketing",route==="marketing");document.body.classList.toggle("r-almacen",route==="almacen");document.body.classList.toggle("r-residencia",route==="residencia");{const sp=document.querySelector('#tabs a[href="#equipo"] span');if(sp)sp.textContent=tr(ownsMod("equipo")?"Entrenamiento":"Calendario")}
   if(!canSee(route)){route="inicio";if(location.hash&&location.hash!=="#inicio")history.replaceState(null,"","#inicio")}
   document.querySelectorAll("#tabs a").forEach(a=>{a.hidden=!canSee(a.getAttribute("href").slice(1))});$("#tabs").style.setProperty("--ntabs",[...document.querySelectorAll("#tabs a")].filter(a=>!a.hidden&&a.getAttribute("href")!=="#guia").length);
   document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+(SCR.includes(route)?"campograma":route)));
-  $("#years").parentElement.style.display=["guia","exportar","medica","marketing","coordinacion","chat","almacen","residencia","avisos","incidencias","inicio","ajustes","documentos","campograma","mapa"].includes(route)?"none":"";
+  renderYears();
   const v={documentos:()=>vDocs(),incidencias:vIncid,seguimiento:vSeguimiento,avisos:vAvPage,j360:v360,residencia:vResidencia,almacen:vAlmacen,medica:vMedica,marketing:vMarketing,inicio:vInicio,ajustes:vAjustes,campograma:vCampo,jugadores:vCampo,necesidades:vCampo,generacion:vGen,mapa:vMapa,guia:vGuia,exportar:vExport,comparar:vComp,equipo:vEquipo,coordinacion:vCoordPage,chat:vChat}[route]||vInicio;
-  $("#view").innerHTML=(SCR.includes(route)?scSub():"")+v();{const on=document.querySelector(".scsub .seg a.on");if(on)on.parentElement.scrollLeft=Math.max(0,on.offsetLeft-on.parentElement.clientWidth+on.offsetWidth+8)}
+  $("#view").innerHTML=(SCR.includes(route)?scSub():"")+v();renderYears();{const on=document.querySelector(".scsub .seg a.on");if(on)on.parentElement.scrollLeft=Math.max(0,on.offsetLeft-on.parentElement.clientWidth+on.offsetWidth+8)}
   tabMark();{const n=document.querySelector(".eqnav"),b=n&&n.querySelector(".on");if(b)n.scrollLeft=Math.max(0,b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2)}
   if(openId) renderDrawer();
 }
@@ -1295,7 +1318,7 @@ function yearCard(y){
   </div></div>`;
 }
 const SCR=["campograma","jugadores","necesidades","comparar","generacion","mapa","guia","seguimiento","exportar"];
-function scSub(){return `<div class="scsub"><span class="scsl">Scouting</span><div class="seg sm">${[["campograma","Campograma"],["seguimiento","Seguimiento"],["comparar","Comparador"],["generacion","Generación"],["mapa","Mapa"],["guia",`<span class="lgt">${tr("Manual de scouting")}</span><span class="sht">Manual</span>`],["exportar","⤓ "+tr("Exportar")]].map(([k,t])=>`<a class="${(SCR.indexOf(route)<3?"campograma":route)===k?"on":""}" href="#${k}">${t}</a>`).join("")}</div></div>`}
+function scSub(){return nv2([["⚽","Campo",[["campograma","Campograma"]]],["🔎","Captación",[["seguimiento","Seguimiento"],["mapa","Mapa"]]],["📊","Análisis",[["generacion","Generación"],["comparar","Comparador"]]],["📘","Más",[["guia","Manual"],["exportar","Exportar"]]]],SCR.indexOf(route)<3?"campograma":route,"href")}
 function vInicio(){
   const all=Object.values(players),pl=all.filter(p=>listOf(p)==="plantilla"&&p.nombre),seg=all.filter(p=>listOf(p)!=="plantilla"),ya=all.filter(p=>p.ya);
   const today=new Date().toISOString().slice(0,10),wk=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
@@ -2158,7 +2181,7 @@ function medPlayers(){return Object.values(players).filter(p=>(p.origen||"Planti
 function vMedica(){if(medPid&&players[medPid])return vMedPlayer(players[medPid]);medPid=null;const P=medPlayers(),E=medE(),today=isoD(new Date());
   const st=P.map(p=>{const m=med[p.id]||{},L=(m.lesiones||[]).filter(l=>!l.alta),En=(m.enf||[]).filter(e=>e.estado!=="Recuperado"&&!(e.hasta&&e.hasta<today));const s=semCalc(p.id);return {p,L,En,s}});
   const nR=st.filter(x=>x.s&&x.s.c==="rojo").length,nA=st.filter(x=>x.s&&x.s.c==="amarillo").length,nV=P.length-nR-nA;
-  const yr=`<div class="tags mtags"><button class="chip${!medYear?" on":""}" data-medy="0">${tr("Todos")}</button>${YEARS.map(y=>`<button class="chip${medYear===y?" on":""}" data-medy="${y}">${teamName(y)}</button>`).join("")}</div>`;
+  const yr=``;
   const seg=`<div class="seg sm cxseg" style="margin:4px 0 14px">${[["equipo","Estado del equipo"],["lesiones","Lesiones"],["enf","Enfermedades"],["fisio","Fisioterapia"],["mapa","Mapa del equipo"],["informe","Informe mensual"]].map(([k,t])=>`<button class="${medView===k?"on":""}" data-medv="${k}">${tr(t)}</button>`).join("")}</div>`;
   const nums=`<div class="grid g3 pnums mnums"><div class="card" style="--sc:#1f8a4c"><b>${nV}</b><span>${tr("disponibles")}</span></div><div class="card" style="--sc:#e0a800"><b>${nA}</b><span>${tr("con limitaciones")}</span></div><div class="card" style="--sc:#e8151e"><b>${nR}</b><span>${tr("de baja")}</span></div></div>`;
   let body="";
@@ -2889,7 +2912,7 @@ function vAlTallas(){const mine=ntMyTeams(),G=almE()||isAdmin()?YEARS:(mine.leng
   const sel=(pid,k)=>{const O=k==="pie"?ALPIE:ALSZ,v=(T[pid]||{})[k]||"";return canSet?`<select class="alsz${v?"":" miss"}" data-alsz="${esc(pid)}|${g}|${k}"><option value="">—</option>${O.map(o=>`<option${v===o?" selected":""}>${o}</option>`).join("")}</select>`:esc(v||"—")};
   const rows=P.length?P.map(p=>`<tr><td><b>${esc(p.dorsal||"—")}</b></td><td data-noi18n>${esc(p.nombre)}</td><td>${sel(p.id,"top")}</td><td>${sel(p.id,"bot")}</td><td>${sel(p.id,"pie")}</td></tr>`).join("")
     :Object.entries(T).map(([pid,t])=>`<tr><td><b>${esc(t.d||"—")}</b></td><td data-noi18n>${esc(t.n||pid)}</td><td>${sel(pid,"top")}</td><td>${sel(pid,"bot")}</td><td>${sel(pid,"pie")}</td></tr>`).join("");
-  return `<div class="card"><div class="mksh"><h2>${tr("Tallas de los jugadores")}</h2><div class="seg sm">${G.map(y=>`<button class="${y===g?"on":""}" data-altg="${y}">${y}</button>`).join("")}</div></div>
+  return `<div class="card"><div class="mksh"><h2>${tr("Tallas de los jugadores")}</h2><b class="tmtag" data-noi18n>${g}</b></div>
    <p class="hint">${tr("La talla de cada jugador se usa para preparar los pedidos solos. El dorsal sale de su ficha.")}</p>
    ${rows?`<div class="tablewrap"><table class="mtab"><tr><th>#</th><th>${tr("Jugador")}</th><th>${tr("Arriba")}</th><th>${tr("Abajo")}</th><th>${tr("Pie")}</th></tr>${rows}</table></div>`:`<p class="hint">${tr("Todavía no hay tallas apuntadas para este equipo.")}</p>`}</div>`}
 /* ---- página ---- */
@@ -3110,7 +3133,7 @@ function vResidencia(){if(!canSee("residencia"))return "";if(!RXTABS.some(t=>t[0
   const body={panel:vRxPanel,res:vRxRes,com:vRxCom,tra:vRxTra,sal:vRxSal,edu:vRxEdu,psi:vRxPsi}[rxView]();
   return `<div class="alhero rxhero"><div><h1>🏠 ${tr("Residencia")}</h1><p>${tr("Alojamiento, comidas y transporte de los jugadores de fuera, su colegio y su bienestar.")}</p></div></div>
    <div class="altabs">${RXTABS.map(([k,t,i])=>`<button class="${rxView===k?"on":""}" data-rxv="${k}">${i} ${tr(t)}</button>`).join("")}</div>${body}`}
-const rxGenSel=()=>`<div class="seg sm">${[0].concat(YEARS).map(y=>`<button class="${rxGen===y?"on":""}" data-rxgen="${y}">${y?y:tr("Todos")}</button>`).join("")}</div>`;
+const rxGenSel=()=>``;
 const rxList=(onlyRes)=>{let L=onlyRes?Object.keys(rs.res).map(id=>({...rxP(id),id})):rxAll();if(rxGen)L=L.filter(p=>+p.gen===rxGen);return L.sort((a,b)=>(+a.gen||0)-(+b.gen||0)||String(a.nombre).localeCompare(b.nombre))};
 function vRxPanel(){const today=isoD(new Date()),R=Object.keys(rs.res),al=rxAll().filter(p=>eduAlert(edu[p.id])),low=rxAll().filter(p=>{const v=wAvg(((psi[p.id]||{}).w||{})[today]);return v!=null&&v<=2.4});
   const soon=(rs.trans||[]).filter(t=>t.fecha>=today&&t.fecha<=addD(today,7)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));const clash=rxAll().map(p=>[p,eduClash(p.id)]).filter(x=>x[1].length);
@@ -3554,7 +3577,7 @@ const sgList=()=>Object.values(players).filter(p=>p.nombre&&(p.origen||"Plantill
 const sgDays=p=>{const H=p.faseH||[];const l=H[H.length-1];return l?Math.max(0,Math.round((Date.now()-new Date(l.f))/864e5)):null};
 function sgMove(id,f){const p=players[id];if(!p||!canEdit("scouting")||sgFase(p)===f)return;p.fase=f;p.faseH=(p.faseH||[]).concat([{fase:f,f:new Date().toISOString(),quien:uiUser||""}]);savePlayer(id,100);render()}
 function vSeguimiento(){const L=sgList(),E=canEdit("scouting");
-  return `<div class="card"><div class="mksh"><h2>${tr("Seguimiento de jugadores observados")}</h2><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="search" class="sgq" data-sgq placeholder="${tr("Buscar jugador o club")}" value="${esc(sgQ)}"><label class="sgall"><input type="checkbox" data-sgall${sgAll?" checked":""}> ${tr("Todas las generaciones")}</label></span></div>
+  return `<div class="card"><div class="mksh"><h2>${tr("Seguimiento de jugadores observados")}</h2><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="search" class="sgq" data-sgq placeholder="${tr("Buscar jugador o club")}" value="${esc(sgQ)}"></span></div>
    <p class="hint">${tr("Todos los jugadores que no son de la plantilla, por fases. Usa las flechas para pasarlos a la siguiente fase; queda guardado quién lo hizo y cuándo.")}</p></div>
    <div class="sgboard">${SGF.map(([k,t,c],i)=>{const C=L.filter(p=>sgFase(p)===k).sort((a,b)=>(sgDays(b)||0)-(sgDays(a)||0));
      return `<div class="sgcol" style="--sc:${c}"><div class="sgch"><b>${tr(t)}</b><span>${C.length}</span></div>${C.map(p=>{const d=sgDays(p),n=(p.inf||[]).length;
@@ -4330,7 +4353,7 @@ function vPartidos(){const E=ed(),today=isoD(new Date());const C={};(calBase().c
     const res=m.gf!=null&&m.ga!=null&&m.gf!==""&&m.type==="match"?`<b class="res">${m.gf}–${m.ga}</b>`:"";
     const lug=[m.ground,m.place,m.region,m.city].filter(Boolean)[0]||"";
     return `<div class="cm" ${E?`data-calm="${esc(m.id)}"`:""}><span class="cmd">${fD(m.date)}${m.end&&m.end!==m.date?" → "+fD(m.end,{day:"numeric",month:"short"}):""}<b>${esc(m.time||"")}</b></span>${tchip(g,teamName(g))}<span class="cmw">${tipo} ${what}${m.comp&&C[m.comp]?` <small>${esc(C[m.comp])}</small>`:""}</span><span class="cml">${lug?"📍 "+esc(lug):""}</span>${res}${m.tbd?`<span class="pill warn">${tr("por confirmar")}</span>`:""}</div>`};
-  return `<div class="toolbar" style="margin:0 0 10px"><div class="tags"><button class="chip${!calTeam?" on":""}" data-calteam="">${tr("Todos")}</button>${YEARS.map(y=>`<button class="chip${calTeam==y?" on":""}" data-calteam="${y}">${y}</button>`).join("")}</div>
+  return `<div class="toolbar" style="margin:0 0 10px">
      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">${E?`<button class="btn" data-caladd="match">+ ${tr("Partido")}</button><button class="btn ghost" data-caladd="tour">+ ${tr("Torneo")}</button><button class="btn ghost" data-caladd="holiday">+ ${tr("Vacaciones")}</button>`:""}<button class="btn ghost" data-cxwa>${tr("Mensaje para entrenadores")}</button></span></div>
    <p class="hint">${tr("Es el mismo calendario de partidos de siempre. Lo que cambies aquí se ve al momento en Semana, Coordinación y Marketing.")}${calRaw?"":" "+tr("Ahora mismo se muestra la copia publicada; al guardar el primer cambio pasa a guardarse en la app.")}</p>
    <h2>${tr("Próximos")} · ${fut.length}</h2><div class="cml2">${fut.map(row).join("")||`<p class="wke">${tr("Sin partidos")}</p>`}</div>
@@ -4704,8 +4727,7 @@ function vSemana(){const today=isoD(new Date()),days=[0,1,2,3,4,5,6].map(i=>addD
   const range=`${f(days[0],{day:"numeric",month:"short"})} – ${f(days[6],{day:"numeric",month:"short",year:"numeric"})}`;
   const item=e=>{const T=EVT[e.tipo]||EVT.evento;return `<div class="wki${e.ext?"":" click"}"${e.ext?"":` data-evopen="${esc(e.id)}"`} style="--tc:${tcol(e.gen)};--evc:${T.c}"><span class="wkh">${esc(e.hora||"")}</span><span class="wkt"><span class="evi">${T.i}</span><span data-noi18n>${esc(evTitle(e))}</span></span>${wkAll?`<small>${teamName(e.gen)}</small>`:""}${e.tipo==="entreno"&&e.plan&&(e.plan.b||[]).length?`<small>${(e.plan.b||[]).length} ${tr("tareas")}</small>`:""}${e.ext?`<small class="wkx">${tr("Calendario oficial")}</small>`:""}</div>`};
   const fieldLine=(d,di)=>{if(di>4)return "";const ys=wkAll?YEARS:[year];const L=[];ys.forEach(y=>teamSlots(y,di).forEach(s=>L.push(`<span class="wkf" style="--tc:${tcol(y)}">🏟 ${wkAll?y+" · ":""}${esc(tr(s.t.n).replace("Mañana","M").replace("Tarde","T").replace(" · turno ",""))}${s.t.h?" "+esc(s.t.h):""} · ${s.full?tr("entero"):"½"}${coord.campos.length>1?" · "+esc(s.cn):""}</span>`)));return L.join("")};
-  return `<div class="toolbar wknav"><button class="btn ghost sm" data-wk="-1">‹</button><b class="wkr">${range}</b><button class="btn ghost sm" data-wk="1">›</button><button class="btn ghost sm" data-wk="0">${tr("Hoy")}</button>
-   <div class="seg sm" style="margin-left:auto"><button class="${wkAll?"":"on"}" data-wkall="0">${teamName(year)}</button><button class="${wkAll?"on":""}" data-wkall="1">${tr("Todos los equipos")}</button></div></div>
+  return `<div class="toolbar wknav"><button class="btn ghost sm" data-wk="-1">‹</button><b class="wkr">${range}</b><button class="btn ghost sm" data-wk="1">›</button><button class="btn ghost sm" data-wk="0">${tr("Hoy")}</button></div>${ed&&wkAll?`<p class="hint">${tr("Para crear un entrenamiento, elige antes un equipo arriba.")}</p>`:""}
    <div class="wkgrid">${days.map((d,di)=>{const L=onDay(d);return `<div class="wkd${d===today?" today":""}"><div class="wkdh"><b>${tr(DIAS_S[di])}</b><span>${f(d,{day:"numeric",month:"short"})}</span></div>
     <div class="wkfl">${fieldLine(d,di)}</div>${L.length?L.map(item).join(""):`<p class="wke">${tr(fieldLine(d,di)?"Campo reservado, falta crear la sesión":"Sin actividad")}</p>`}
     ${ed&&!wkAll?`<button type="button" class="wkadd" data-wknew="${d}">+ ${tr("Entrenamiento")}</button>`:""}</div>`}).join("")}</div>
@@ -5259,8 +5281,12 @@ const USER_AREAS={};
 const isPhone=()=>Math.min(screen.width,screen.height)<700||matchMedia("(pointer:coarse) and (max-width:900px)").matches;
 let uiMode=lsGet("kz_mode",isPhone()?"mob":"desk"), uiUser=lsGet("kz_user",""), cvMode=uiMode;
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-function applyMode(){document.body.classList.toggle("mob",uiMode==="mob");const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content=(uiMode==="desk"&&isPhone())?"width=1280":"width=device-width, initial-scale=1";
+function applyMode(){document.body.classList.toggle("mob",uiMode==="mob");
+  // En iPhone, una barra «fixed» dentro de una cabecera «sticky» desaparece al deslizar: en el móvil cuelga directamente de <body>.
+  {const n=$("#tabs"),h=document.querySelector(".topin"),mob=uiMode==="mob";if(mob&&n.parentElement!==document.body)document.body.insertBefore(n,document.querySelector(".years"));else if(!mob&&n.parentElement!==h)h.insertBefore(n,h.querySelector(".tright"))}
+  tmTop();const vp=document.querySelector('meta[name=viewport]');if(vp)vp.content=(uiMode==="desk"&&isPhone())?"width=1280":"width=device-width, initial-scale=1";
   const u=$("#ubtn");if(u)u.innerHTML=`${typeof uAv==="function"?uAv(typeof chatMe==="function"?chatMe():uiUser,26):`<span class="uav">${esc(initials(uiUser))}</span>`}<span class="un">${esc(uiUser.split(" ")[0]||tr("Entrar"))}</span><span class="uch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></svg></span>`;tabLast="";tabMark()}
+function tmTop(){const h=document.querySelector(".top");if(h)document.documentElement.style.setProperty("--toph",h.offsetHeight+"px")}addEventListener("resize",tmTop);if(window.ResizeObserver)new ResizeObserver(tmTop).observe(document.querySelector(".top"));
 function showCover(){splOff();const c=$("#cover");c.hidden=false;document.body.classList.add("covered");cvMode=uiMode;paintCover();setTimeout(()=>{const u=$("#cvuser");if(u&&!u.value)u.focus()},50)}
 function paintCover(){document.querySelectorAll("[data-cvmode]").forEach(b=>b.classList.toggle("on",b.dataset.cvmode===cvMode));paintLangs()}
 function authErr(err){const c=(err&&err.code)||"";return tr(c==="auth/too-many-requests"?"Demasiados intentos. Espera unos minutos o cambia la contraseña.":c==="auth/network-request-failed"?"No hay conexión. Comprueba internet e inténtalo otra vez.":c==="auth/user-disabled"?"Esta cuenta está desactivada. Habla con Dirección.":c==="auth/invalid-email"?"Ese correo no está bien escrito.":"Correo o contraseña incorrectos")}
@@ -5607,7 +5633,12 @@ body.mob .sccs,body.mob .scst .sccs{grid-template-columns:1fr;gap:12px}body.mob 
 /* cabecera: cabe entera a partir de 1260 px; por debajo pasa a dos filas */
 body:not(.mob) .topin{gap:12px}body:not(.mob) .tabs{gap:1px}body:not(.mob) .tabs a{padding:8px 7px}@media (max-width:1259px){body:not(.mob) .topin{flex-wrap:wrap}body:not(.mob) .tabs{flex-wrap:wrap}}
 /* v63 · bola táctil */
-#mpl .mpl{touch-action:none;-webkit-user-select:none;user-select:none}.mpzz{position:absolute;right:14px;top:50%;transform:translateY(-60%);display:grid;gap:6px;z-index:3}.mpzz button{width:40px;height:40px;border:0;border-radius:12px;background:#fff;color:var(--navy);font:700 21px/1 var(--fb,inherit);display:grid;place-items:center;box-shadow:0 4px 14px rgba(30,34,90,.14);cursor:pointer;transition:opacity .2s}.mpzz button:disabled{opacity:.4;cursor:default}body.mob .mpzz{right:18px;top:auto;bottom:92px;transform:none;grid-auto-flow:column}
+#mpl .mpl{touch-action:none;-webkit-user-select:none;user-select:none}.mpzz{position:absolute;right:14px;top:50%;transform:translateY(-60%);display:grid;gap:6px;z-index:3}.mpzz button{width:40px;height:40px;border:0;border-radius:12px;background:#fff;color:var(--navy);font:700 21px/1 var(--fb,inherit);display:grid;place-items:center;box-shadow:0 4px 14px rgba(30,34,90,.14);cursor:pointer;transition:opacity .2s}.mpzz button:disabled{opacity:.4;cursor:default}.years{position:sticky;top:var(--toph,64px);z-index:19}#tmrow{display:flex;gap:6px;flex:0 1 560px}.tmb{flex:1 1 0;min-width:0;min-height:40px;border:1.5px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:700 14px var(--fb);padding:0 8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmb.on{background:var(--tc);border-color:var(--tc);color:#fff}.tmb:focus-visible{outline:3px solid #9aa0e8;outline-offset:1px}.tmtag{font:800 18px var(--fd)}
+body.mob .yearsin{overflow:visible;padding:7px 10px}body.mob #tmrow{flex:1 1 100%;gap:5px}body.mob .tmb{min-height:44px;padding:0 3px;font-size:13.5px}body.mob .tmb[data-tm="0"]{flex:1 0 auto;padding:0 9px}body.mob .eqnav.nv2{gap:6px}body.mob .eqnav.nv2>*{font-size:11.5px;letter-spacing:-.2px;padding:6px 1px}@media (max-width:389px){body.mob .eqnav.nv2>*{font-size:10.5px;letter-spacing:-.3px}}
+.eqnav.nv2{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));max-width:640px;overflow:visible;padding:2px 0 0;margin:0 0 10px}.eqnav.nv2>*{max-width:none;min-width:0;min-height:58px;padding:6px 3px;text-align:center}.eqnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:14px;font:700 12.5px/1.2 var(--fb);color:var(--ink);text-decoration:none}.eqnav a span{font-size:21px}.eqnav a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg.nv3{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%;margin:0 0 16px}.seg.nv3>*{display:grid;place-items:center;text-decoration:none;color:var(--navy);font:700 13px/1.15 var(--fb);padding:9px 14px;border-radius:9px;text-align:center}.seg.nv3>.on{background:var(--navy);color:#fff}body.mob .seg.nv3{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}body.mob .seg.nv3>*{min-height:44px;padding:6px 5px}
+body.mob #tabs{z-index:20;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+body.mob .mpzz{right:18px;top:auto;bottom:92px;transform:none;grid-auto-flow:column}
 </style>
 <script>
 /* ===== v53 · ICONOS DE LÍNEA, ESTADOS VACÍOS Y BIENVENIDA ===== */
@@ -5685,7 +5716,7 @@ function dvCal(fijo){const hoy=dvHoy(),mine=ntMyTeams();if(!dvD)dvD=hoy;const m=
     return `<button type="button" class="dvd${d.slice(0,7)!==mo?" out":""}${d===hoy?" tod":""}${d===dvD?" sel":""}${I.some(o=>o.k==="par"&&o.e.tipo==="partido")?" gm":""}" data-dvd="${d}" aria-label="${esc(lab)}"${d===dvD?' aria-pressed="true"':""} data-noi18n><b>${+d.slice(8)}</b>${I.slice(0,N).map(o=>dvChip(o,multi)).join("")}${I.length>N?`<span class="dvm">+${I.length-N}</span>`:""}</button>`}).join("")).join("");
   dvCrests();
   return `<div class="card dvcal"><div class="dvh"><button type="button" class="btn ghost sm" data-dvm="-1" aria-label="${tr("Mes anterior")}">‹</button><h2 data-noi18n>${esc(dvCap(fDate(m,{month:"long",year:"numeric"}).replace(" de "," ")))}</h2><button type="button" class="btn ghost sm" data-dvm="1" aria-label="${tr("Mes siguiente")}">›</button><button type="button" class="btn ghost sm" data-dvm="0">${tr("Hoy")}</button><button type="button" class="btn ghost sm dvi" data-dvics="${fijo||0}">📲 ${tr("Llevar a mi calendario")}</button></div>
-   <div class="dvf">${fijo?"":`<button type="button" class="dvt${!dvT?" on":""}" data-dvt="0" style="--ec:#282a6f">${tr(mine.length?"Mis equipos":"Todos")}</button>${YEARS.map(y=>`<button type="button" class="dvt${dvT===y?" on":""}" data-dvt="${y}" style="--ec:${tcol(y)}">${y}</button>`).join("")}<s></s>`}${[["ent","🏃","Entrenos"],["par","⚽","Partidos"],["otro","★","Otros"]].map(([k,i,t])=>`<button type="button" class="dvt k${dvF[k]?" on":""}" data-dvf="${k}" aria-pressed="${!!dvF[k]}" style="--ec:#5b6078">${i} ${tr(t)}</button>`).join("")}</div>
+   <div class="dvf">${[["ent","🏃","Entrenos"],["par","⚽","Partidos"],["otro","★","Otros"]].map(([k,i,t])=>`<button type="button" class="dvt k${dvF[k]?" on":""}" data-dvf="${k}" aria-pressed="${!!dvF[k]}" style="--ec:#5b6078">${i} ${tr(t)}</button>`).join("")}</div>
    <div class="dvg${multi?"":" solo"}">${DIAS_S.map(d=>`<div class="dvw">${tr(d).slice(0,3)}</div>`).join("")}${cells}</div></div>`}
 // Próximo partido de cada equipo, con los escudos
 function dvNext(gens){const hoy=dvHoy(),A=allEvs().filter(e=>e.tipo==="partido"&&e.fecha>=hoy&&e.fecha<=addD(hoy,30)&&evVisible(e)).sort((a,b)=>(a.fecha+(a.hora||"99")).localeCompare(b.fecha+(b.hora||"99")));
@@ -5887,7 +5918,6 @@ function vDocs(){jdSubs();const T=jdT(),L=jdPl(),n=jdNum();
   return `<h1>📁 ${tr("Documentos de los jugadores")}</h1><p class="sub">${tr("Qué tiene cada jugador y cuándo caduca. Toca una casilla para poner la fecha y el enlace al archivo.")}</p>
    ${jdOk===false?`<p class="alert">${tr("Falta activar el permiso de esta sección en Firebase.")}</p>`:""}
    <div class="alkpi f3kpi"><div><b style="color:#c81219">${n.cad}</b><span>${tr("caducados")}</span></div><div><b style="color:#b45309">${n.pr}</b><span>${tr("caducan en 60 días")}</span></div></div>
-   <div class="tags" style="margin:12px 0"><button class="chip${!jdY?" on":""}" data-jdy="0">${tr("Todos")}</button>${YEARS.map(y=>`<button class="chip${jdY===y?" on":""}" data-jdy="${y}">${y}</button>`).join("")}</div>
    <div class="jdl">${L.map(p=>`<div class="card jdp"><div class="jdn">${avatar(p,38)}<b data-noi18n>${esc(p.nombre)}</b><small>${p.gen}</small></div><div class="jdg">${T.map(t=>jdCell(p,t,1)).join("")}</div></div>`).join("")||`<div class="empty">${tr("No hay jugadores en la plantilla de esta generación.")}</div>`}</div>
    <p class="hint">🔒 ${tr("Lo ven Dirección y Residencia; el Área médica solo ve la revisión médica. No escribas números de documento: basta con la fecha y el enlace a la carpeta privada del club.")}</p>`}
 function jdForm(pid,t){const T=JDT.find(x=>x[0]===t),k=pid+"_"+t,d=jdoc[k];if(!jdE(t))return;cxForm(`${tr(T[1])} · ${(players[pid]||{}).nombre||""}`,[{k:"cad",l:"Caduca",type:"date"},{k:"nc",l:"No caduca",type:"check"},{k:"url",l:"Enlace al archivo (carpeta privada)",wide:1,ph:"https://"},{k:"nota",l:"Notas",type:"area",wide:1,rows:2}],d||{},
@@ -5898,7 +5928,7 @@ function jdBan(){if(!jdVe())return "";jdSubs();const n=jdNum();return `<a class=
 /* --- COORDINACIÓN: metodología y tests --- */
 var coSub={metodo:"mmod",fisico:"pft"};
 function vCoSub(k){pfSubs();const V=k==="metodo"?[["mmod","Modelo de juego",vMetModelo],["mcont","Contenidos por edad",vMetCont],["mmeso","Mesociclos",vMetMeso]]:[["pft","Tests físicos",vPfTests],["pfj","Panel del jugador",vPfJug]],s=V.find(x=>x[0]===coSub[k])||V[0];
-  return `${coE()?"":`<p class="hint">🔒 ${tr("Son las pautas de Coordinación. Puedes consultarlas.")}</p>`}<div class="seg sm eqseg" style="margin:0 0 10px">${V.map(x=>`<button class="${x===s?"on":""}" data-cosub="${k}|${x[0]}">${tr(x[1])}</button>`).join("")}</div>${["mmeso","pft","pfj"].includes(s[0])?`<div class="tags" style="margin:0 0 12px">${YEARS.map(y=>`<button class="chip${y===year?" on":""}" data-year="${y}">${teamName(y)}</button>`).join("")}</div>`:""}${s[2]()}`}
+  return `${coE()?"":`<p class="hint">🔒 ${tr("Son las pautas de Coordinación. Puedes consultarlas.")}</p>`}<div class="seg sm eqseg" style="margin:0 0 10px">${V.map(x=>`<button class="${x===s?"on":""}" data-cosub="${k}|${x[0]}">${tr(x[1])}</button>`).join("")}</div>${s[2]()}`}
 function coGo(k,v){coSub[k]=v;cxView=k;evOpen=null;lsOn=null;location.hash="#coordinacion";if(route==="coordinacion")render();window.scrollTo(0,0)}
 document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest("[data-cosub]");if(!b)return;ev.stopImmediatePropagation();const [k,v]=b.dataset.cosub.split("|");coSub[k]=v;render()},true);
 /* --- pendientes nuevos de «Mi día» --- */
@@ -5909,13 +5939,14 @@ miDia=function(){if(!uiUser)return "";miGo=[];const mine=miTeams(),T=dvT?y=>+y==
   return `<section class="mid mid62">${cal}<div class="midr"><div class="card">${dia}</div>
    <div class="card"><h2>${tr("Pendiente para ti")}${P.length?` <i>${P.length}</i>`:""}</h2>${P.length?V.map(o=>miRow(o)).join(""):`<p class="hint">✓ ${tr("No tienes nada pendiente")}</p>`}
     ${P.length>N?`<button type="button" class="btn ghost sm" data-mimas>${miMas?tr("Ver menos"):`${tr("Ver todas")} (${P.length})`}</button>`:""}</div></div></section>`};
-function vCalEq(){miGo=[];const y=+year;return dvNext([y])+`<section class="mid mid62">${dvCal(y)}<div class="midr"><div class="card">${dvDia(dvD||dvHoy(),g=>+g===y)}</div></div></section>`}
-var EQT=[["cal","📅","Calendario",()=>1,vCalEq],["agenda","🗓","Semana",()=>1,()=>vSemana()],["part","⚽","Partidos",()=>canMod("partidos")||ownsMod("equipo"),vPart],["minutos","⏱","Minutos y asistencia",()=>ownsMod("equipo"),()=>vMinutos()],["les","✚","Lesiones",()=>ownsMod("equipo"),vPar],["eval","📝","Evaluación",()=>ownsMod("equipo"),vEval],["tareas","🧩","Biblioteca de tareas",()=>canMod("equipo"),()=>vTareas()],["mses","📋","Sesiones tipo",()=>canMod("equipo"),()=>vMetSes()],["ext","★","Eventos externos",()=>canMod("eventos"),()=>vExt()]];
+function vCalEq(){miGo=[];const y=+year;return (tmAll?"":dvNext([y]))+`<section class="mid mid62">${dvCal(tmAll?0:y)}<div class="midr"><div class="card">${dvDia(dvD||dvHoy(),g=>tmAll||+g===y)}</div></div></section>`}
+var EQG=[["📅","Planificación",["cal","agenda","ext"]],["⚽","Partidos",["part","minutos"]],["👥","Jugadores",["les","eval"]],["🧩","Recursos",["tareas","mses"]]];
+var EQT=[["cal","📅","Calendario",()=>1,vCalEq],["agenda","🗓","Semana",()=>1,()=>vSemana()],["part","⚽","Plan de partido",()=>canMod("partidos")||ownsMod("equipo"),vPart],["minutos","⏱","Minutos y asistencia",()=>ownsMod("equipo"),()=>vMinutos()],["les","✚","Lesiones",()=>ownsMod("equipo"),vPar],["eval","📝","Evaluación",()=>ownsMod("equipo"),vEval],["tareas","🧩","Biblioteca de tareas",()=>canMod("equipo"),()=>vTareas()],["mses","📋","Sesiones tipo",()=>canMod("equipo"),()=>vMetSes()],["ext","★","Eventos externos",()=>canMod("eventos"),()=>vExt()]];
 vEquipo=function(){if(taskOpen&&tasks[taskOpen]&&canMod("equipo"))return _vEquipoOld();
   if(evOpen&&evs[evOpen]&&evVisible(evs[evOpen]))return lsOn===evOpen&&canEdit("equipo")?vLista(evs[evOpen]):_vEquipoOld();
   const L=EQT.filter(t=>t[3]());if(!L.some(t=>t[0]===eqView))eqView="cal";const s=L.find(t=>t[0]===eqView);
-  return `<div class="eqhero" style="--tc:${tcol(year)}"><div><small>${tr(ownsMod("equipo")?"Área de entrenamiento":"Calendario")}</small><h1>${teamName(year)}</h1></div></div>
-   <nav class="eqnav">${L.map(t=>`<button type="button" class="${t===s?"on":""}"${t===s?' aria-current="page"':""} data-eqv="${t[0]}"><span aria-hidden="true">${t[1]}</span>${tr(t[2])}</button>`).join("")}</nav><div class="eqbody">${s[4]()}</div>`};
+  return `<div class="eqhero" style="--tc:${tcol(year)}"><div><small>${tr(ownsMod("equipo")?"Área de entrenamiento":"Calendario")}</small><h1>${["cal","agenda"].includes(eqView)&&tmAll?tr("Todos los equipos"):teamName(year)}</h1></div></div>
+   ${nv2(EQG.map(([i,t,k])=>[i,t,L.filter(x=>k.includes(x[0])).map(x=>[x[0],x[2]])]).filter(g=>g[2].length),eqView)}<div class="eqbody">${s[4]()}</div>`};
 {const _ve=vEvent;vEvent=function(e){let h=_ve.apply(this,arguments);if(e.tipo==="partido"&&e.calId){for(const k of ["fecha","hora","rival","comp","campo","lugar"])h=h.replace(`data-ev="${k}"`,`disabled data-ev="${k}"`)}
   if(!ownsMod("equipo")||!["entreno","partido"].includes(e.tipo))return h;const C=canEdit("equipo"),bar=C?`<div class="toolbar">${e.tipo==="entreno"&&e.fecha<=dvHoy()?`<button type="button" class="btn red" data-lsgo>✓ ${tr("Pasar lista")}</button>`:""}<button type="button" class="btn ghost" data-parnew="|${esc(e.id)}">✚ ${tr("Avisar de una lesión")}</button></div>`:"";
   const i=h.indexOf("<fieldset");if(i<0)return h;h=h.slice(0,i)+(e.tipo==="partido"?dvHero(e)+bar+vPre(e):bar)+(e.calId?`<p class="hint">🔒 ${tr("Fecha, hora, rival y campo los lleva Coordinación.")}</p>`:"")+h.slice(i);return h}}
@@ -5963,8 +5994,7 @@ const p3Svg=()=>{const q=(x,y)=>{const a=p3P(x,y/1.4);return a[0].toFixed(2)+","
   const C=(cx,cy,r,a=0,b=360)=>{const L=[];for(let t=a;t<=b;t+=10)L.push(q(cx+r*Math.cos(t*Math.PI/180),cy+r*Math.sin(t*Math.PI/180)));return `<polyline class="ln" points="${L.join(" ")}"/>`};
   return `<svg class="lines" viewBox="0 0 100 118" preserveAspectRatio="none" aria-hidden="true"><polygon class="gs" points="${lx},${ly} ${rx},${ly} ${rx-.6},${+ly+3.4} ${+lx+.6},${+ly+3.4}"/>${o}${R(3,3,94,134)}${pg([[3,70],[97,70]])}${C(50,70,11)}${R(22,3,56,21)}${R(36,3,28,8)}${R(22,116,56,21)}${R(36,129,28,8)}${C(50,24,9,0,180)}${C(50,116,9,180,360)}</svg>`};
 function scHead(y,a,K,all,cnts){const v=[["campo","Campo"],["sim","Simulador de once"],["tarjetas","Tarjetas"]];
-  return `<div class="sctop"><div class="scdd">${dd("cg","📅",tr("Generación")+" "+y,YEARS.map(x=>[`data-year="${x}"`,tr("Generación")+" "+x,x===y,Object.values(players).filter(p=>+p.gen===x).length]))}
-    ${dd("cs","⚽",`${tr("Sistema")} ${K}${(K==="B"?a.activeB:a.active)?" · "+esc(K==="B"?a.activeB:a.active):""}`,[["A",a.active],["B",a.activeB]].map(([k,n])=>[`data-csys="${k}"${n||k==="A"?"":" disabled"}`,`${tr("Sistema")} ${k} · ${esc(n||"—")}`,K===k]))}
+  return `<div class="sctop"><div class="scdd">${dd("cs","⚽",`${tr("Sistema")} ${K}${(K==="B"?a.activeB:a.active)?" · "+esc(K==="B"?a.activeB:a.active):""}`,[["A",a.active],["B",a.activeB]].map(([k,n])=>[`data-csys="${k}"${n||k==="A"?"":" disabled"}`,`${tr("Sistema")} ${k} · ${esc(n||"—")}`,K===k]))}
     ${campRegion?`<button type="button" class="ddb red" data-clrreg="1">📍 ${esc(campRegion)} ✕</button>`:`<a class="ddb" href="#mapa"><i>🗺️</i><b>${tr("Ver mapa")}</b></a>`}</div>
     <div class="scdr"><div class="seg sm">${v.map(([k,t])=>`<button type="button" class="${campView===k?"on":""}" data-cview="${k}">${tr(t)}</button>`).join("")}</div><button class="btn red" data-act="new">+ ${tr("Añadir")}</button></div></div>
    ${campView==="sim"?"":`<div class="lists">${[...Object.entries(LISTS),["todos","Todos"]].map(([k,t])=>`<button class="lchip${campList===k?" on":""}" data-clist="${k}"><i style="background:${{plantilla:"#282a6f",prioridad:"#16a34a",tryout:"#ff8a00",seguir:"#2f8fe0",todos:"linear-gradient(90deg,#282a6f,#16a34a,#ff8a00,#2f8fe0)"}[k]}"></i>${tr(t)}<b>${k==="todos"?all.length:cnts[k]}</b></button>`).join("")}</div>`}`}
@@ -6085,7 +6115,7 @@ vMapa=function(){const L=Object.values(players).filter(p=>mapAll||+p.gen===+year
   setTimeout(()=>{mpInit();scCount()},0);if(!window.Promise)return old;queueMicrotask(()=>{try{mpInit()}catch(e){console.error(e)}});
   return `<div class="mpst"><canvas id="mpc" tabindex="0" role="img" aria-label="${tr("Mapa de Kazajistán con los jugadores por ciudad")}"></canvas>
     <div id="mpl" data-noi18n>${LB.map(([r,n])=>`<button type="button" class="mpl${n?"":" z"}${r===mapSel?" on":""}" data-r="${esc(r)}" data-n="${n}" data-mpx="reg|${r===mapSel?"":esc(r)}">${esc(mapZona?tr(r):CAPI[r][0])}${n?` <b>${esc(String((mpM.V[r]||{}).t??n))}</b>`:""}</button>`).join("")}</div><div id="mpt" hidden data-noi18n></div>
-    <div class="mptop"><div class="scdd">${dd("mg","📅",mapAll?tr("Todas las generaciones"):tr("Generación")+" "+year,[['data-mpx="gen|todas"',tr("Todas las generaciones"),mapAll,Object.keys(players).length],...YEARS.map(y=>[`data-mpx="gen|${y}"`,tr("Generación")+" "+y,!mapAll&&y===+year,Object.values(players).filter(p=>+p.gen===y).length])])}
+    <div class="mptop"><div class="scdd">
       ${dd("mr","🌍",nm,[['data-mpx="reg|"',tr("Todo el país"),!mapSel,L.length],...KS.map(r=>[r,cn(r)]).sort((a,b)=>b[1]-a[1]).map(([r,n])=>[`data-mpx="reg|${esc(r)}"`,esc(tr(r)),mapSel===r,n]),['data-mpx="reg|Extranjero"',tr("Extranjero"),mapSel==="Extranjero",cn("Extranjero")],['data-mpx="reg|__sin"',tr("Sin región"),mapSel==="__sin",sinR]])}
       ${dd("mm","🎨",tr(SH[mapShow]),Object.entries(SH).map(([k,t])=>[`data-mpx="show|${k}"`,tr(t),k===mapShow]))}
       ${dd("mz","🧭",mapZona?tr("Zonas"):tr("Regiones"),[['data-mpx="zona|0"',tr("Regiones"),!mapZona],['data-mpx="zona|1"',tr("Zonas"),mapZona]])}</div>
@@ -6114,6 +6144,8 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
     g.animate([{transform:`translate(${r0[0]-o.offsetLeft}px,${r0[1]-o.offsetTop}px)`,width:r0[2]+"px"},{transform:"none",width:o.offsetWidth+"px"}],{duration:300,easing:"cubic-bezier(.3,.9,.3,1)"}).onfinish=()=>{g.remove();n.classList.remove("sgm")};
     let x=n,k=0;while(x&&x.id!=="view"){if(!x.parentElement.matches(".toolbar,.mksh,.dvh,.scdr,.sctop"))for(let s=x.nextElementSibling;s&&k<9;s=s.nextElementSibling)s.animate([{opacity:0,transform:`translateX(${d*34}px)`},{opacity:1,transform:"none"}],{duration:320,delay:Math.min(k++,6)*22,fill:"backwards",easing:"cubic-bezier(.2,.8,.2,1)"});x=x.parentElement}},0)},true);
 mvTint();
+/* textos v65 */
+for(const [k,v] of Object.entries({"Planificación":{en:"Planning",ru:"Планирование",kk:"Жоспарлау"},"Recursos":{en:"Resources",ru:"Материалы",kk:"Ресурстар"},"Análisis":{en:"Analysis",ru:"Анализ",kk:"Талдау"},"Más":{en:"More",ru:"Ещё",kk:"Тағы"},"Plan de partido":{en:"Match plan",ru:"План на матч",kk:"Матч жоспары"},"Elegir equipo":{en:"Choose team",ru:"Выбрать команду",kk:"Команданы таңдау"},"Para crear un entrenamiento, elige antes un equipo arriba.":{en:"To create a training session, first choose a team above.",ru:"Чтобы создать тренировку, сначала выберите команду вверху.",kk:"Жаттығу құру үшін алдымен жоғарыдан команданы таңдаңыз."}}))if(!I18N[k])I18N[k]=v;else if(!I18N[k].kk)I18N[k].kk=v.kk;
 /* textos v63 */
 for(const [k,v] of Object.entries({"Acercar":{en:"Zoom in",ru:"Приблизить",kk:"Жақындату"},"Alejar":{en:"Zoom out",ru:"Отдалить",kk:"Алыстату"},"Volver a centrar":{en:"Re-centre",ru:"Вернуть в центр",kk:"Ортаға қайтару"}}))if(!I18N[k])I18N[k]=v;
 /* textos v62 */

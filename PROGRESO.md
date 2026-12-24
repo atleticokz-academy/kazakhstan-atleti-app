@@ -42,6 +42,12 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## v65 (rama `selector-equipo`, SIN publicar)
+- **Una sola forma de elegir equipo:** fila fija `#tmrow` bajo la cabecera (`renderYears`, `tmCfg`, `tmSync`, `tmSet`). `tmAll` = «Todos», `year` = equipo; se guardan en `kz_tmall` y `kz_year`. `tmCfg()` decide por pantalla: null / one / all. Quitados los demás selectores (no añadir otros; los de los formularios se quedan).
+- **Menú de dos niveles** `nv2` en Scouting (Campo, Captación, Análisis, Más) y Entrenamiento (`EQG`: Planificación, Partidos, Jugadores, Recursos).
+- **Barra de abajo en móvil:** `applyMode` saca `#tabs` de la cabecera sticky y la cuelga de `<body>`. Causa probable de que desapareciera en iPhone; FALTA confirmarlo en un iPhone real.
+- Probado con datos inventados a 360, 390 y 1280 px, en es/en/ru/kk, sin errores.
+
 ## v64 (publicada en `main` el 2026-12-24)
 - La app es solo de High Performance 2012-2015, un equipo por año. En partidos internos (`propios`) solo salen HP12-HP15; un partido antiguo contra el filial conserva su rival al editarlo. Los partidos `filial` del calendario ya se descartaban (`calFrom`, `calMatches`) y no se borran de la web del calendario.
 
