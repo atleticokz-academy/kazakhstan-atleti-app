@@ -4351,8 +4351,9 @@ async function calMatch(m0){
   if(!cmCr){cmCr={};fetch(CALP_URL.replace("data.json","crests.json")).then(r=>r.ok?r.json():{}).then(j=>{cmCr=j||{};if($("#cmf"))lista()}).catch(()=>{cmCr=null})}
   const isNew=!m0,today=isoD(new Date()),d=m0?{...m0}:{id:uid(),type:"match",date:today,gen:genId(calTeam||year||2012),home:true,time:"",tbd:false,filial:false,rival:"",comp:"",ground:CM_CAMPOS[0]};
   const op=cmSplit(d.rival);let cc=d.intra?"__own":d.rcc||(op.club&&Object.keys(cmDB.clubes).find(k=>cmClubs(k).includes(op.club)))||"KZ",club=d.intra?"own:"+d.intra:op.club,anio=op.anio||(isNew?String(genOf(d)):""),letra=op.letra,q="",hTbc=!isNew&&!d.tbd&&!d.time,sure=false;
-  const propios=()=>(calBase().gens||[]).flatMap(g=>[[g.id+"|0",g.code]].concat(g.filial?[[g.id+"|1",g.fcode||g.code+"F"]]:[])).filter(([k])=>k!==d.gen+"|0");
-  const nombre=()=>{if(!club)return "";if(club.startsWith("own:")){const x=(calBase().gens||[]).flatMap(g=>[[g.id+"|0",g.code],[g.id+"|1",g.fcode||g.code+"F"]]).find(([k])=>k===club.slice(4));return x?"ATM "+x[1]:d.rival}return [club,anio,anio&&letra].filter(Boolean).join(" ")};
+  // solo alto rendimiento, un equipo por año; un partido antiguo contra el filial conserva su rival al editarlo
+  const propios=()=>YEARS.map(y=>[genId(y)+"|0","HP"+String(y).slice(2)]).concat(/\|1$/.test(d.intra||"")?(calBase().gens||[]).filter(g=>g.id+"|1"===d.intra).map(g=>[d.intra,g.fcode||g.code+"F"]):[]).filter(([k])=>k!==d.gen+"|0");
+  const nombre=()=>{if(!club)return "";if(club.startsWith("own:")){const x=propios().find(([k])=>k===club.slice(4));return x?"ATM "+x[1]:d.rival}return [club,anio,anio&&letra].filter(Boolean).join(" ")};
   const seg=(k,L,v)=>`<div class="seg sm cmseg">${L.map(([a,t])=>`<button type="button" class="${String(v)===a?"on":""}" data-cm="${k}" data-v="${esc(a)}">${esc(t)}</button>`).join("")}</div>`;
   const sel=(k,L,v,ph)=>`<select data-cmi="${k}">${ph!=null?`<option value="">${esc(ph)}</option>`:""}${v&&!L.some(o=>o[0]===v)?`<option selected>${esc(v)}</option>`:""}${L.map(([a,t])=>`<option value="${esc(a)}"${a===v?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
   const inp=(k,t,v,x)=>`<input type="${t}" data-cmi="${k}" value="${esc(v??"")}" ${x||""}>`;
