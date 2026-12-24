@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 🌍 v63 (rama `mapa-tactil`, SIN publicar)
+## 🌍 v63 (publicada en `main` el 2026-12-24)
 - Mapa de Scouting = bola del mundo táctil: un dedo o ratón gira (con impulso), dos dedos o pellizco en trackpad acercan, botones + / − / centrar, flechas del teclado. La rueda normal sigue moviendo la página.
 - `mpDraw` proyecta sobre esfera real (`mpLL`/`mpXY` = grados ↔ plano, `MPR` radio). Continentes `MPW` hechos a mano (aproximados), nombres `MPC` con `Intl.DisplayNames` y `MPKK` en kazajo.
 - `mpCam.u` = la persona ha movido el mapa: los repintados no lo recolocan. Gestos en `mpG`, `mpMove`, `mpEnd`, `mpZoom`, `mpFly`.
