@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## v65 (rama `selector-equipo`, SIN publicar)
+## v65 (publicada en `main` el 2026-12-24)
 - **Una sola forma de elegir equipo:** fila fija `#tmrow` bajo la cabecera (`renderYears`, `tmCfg`, `tmSync`, `tmSet`). `tmAll` = «Todos», `year` = equipo; se guardan en `kz_tmall` y `kz_year`. `tmCfg()` decide por pantalla: null / one / all. Quitados los demás selectores (no añadir otros; los de los formularios se quedan).
 - **Menú de dos niveles** `nv2` en Scouting (Campo, Captación, Análisis, Más) y Entrenamiento (`EQG`: Planificación, Partidos, Jugadores, Recursos).
 - **Barra de abajo en móvil:** `applyMode` saca `#tabs` de la cabecera sticky y la cuelga de `<body>`. Causa probable de que desapareciera en iPhone; FALTA confirmarlo en un iPhone real.
