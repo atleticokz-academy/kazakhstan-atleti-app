@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## ✅ v71 (rama `tareas-tablero-v71`, SIN publicar): tablero de tareas
+## ✅ v71 (publicada en `main` el 2026-12-26): tablero de tareas
 - Referencia: vídeo «proceso de tareas interfaz» (Descargas). Coordinación › Semana › «Tareas del staff»: Por hacer / En curso / Hecho, por estado o por persona; se arrastra con ratón o manteniendo pulsado el dedo (230 ms).
 - Código: bloque «v71 · TABLERO DE TAREAS» (`tk*`). Datos en `coord/tk` (sin cambiar reglas). Los acuerdos de reuniones salen como tarjetas y se guardan en su reunión.
 - Coordinación y Dirección crean y mueven todo; el entrenador ve y mueve solo las suyas (límite en la app, no en las reglas). Médica, Marketing y las demás áreas no lo tienen: haría falta cambiar las reglas de Firebase.
