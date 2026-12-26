@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 📱 v68 (rama `movil-v68`, SIN publicar): repaso del móvil
+## 📱 v68 (publicada en `main` el 2026-12-26): repaso del móvil
 - Causa de «se van los botones» (reproducida en la v67): al cambiar de pestaña el contenido animado sobresalía por la derecha, la página se ensanchaba de 390 a 412 px y `#tabs` bajaba 48 px. Arreglo: `overflow-x:clip` en `html` y `body`. No quitarlo.
 - Zoom: en móvil todos los campos van a 16 px (con menos, el iPhone amplía al escribir). `viewport-fit=cover` y zonas seguras.
 - Barra de abajo sin deslizar: con más de 5 áreas, 4 fijas y «Más» (`tbMas`, `masOpen`, `MASX`). `tbMas` va junto a `tabMark` porque hace falta en el primer dibujado; si se mueve más abajo, la app no carga datos.
