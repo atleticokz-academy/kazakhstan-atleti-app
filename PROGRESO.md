@@ -42,6 +42,14 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## 🗂 v69 (rama `archivos-tablet-v69`, SIN publicar, 2026-12-26): archivos en abanico y versión tablet
+- Referencia: vídeo «ARCHIVOS INTERFAZ» (Descargas). Tarjeta blanca con tres hojas apiladas que se abren al pasar el ratón y botón «···». En táctil se abre la que queda en el centro de la pantalla y «···» está siempre visible.
+- Componente: `arcC` (tarjeta), `arcS` (hojas), `arcG` (rejilla), `arcMn` (menú «···», acciones en `ARC`), `arcPic`/`arcDoc` (dibujos por tipo). Está en Marketing (Contenido, Marca y día del calendario), Documentos de los jugadores (`jdFold` abre la carpeta), Sesiones tipo, Usar una plantilla, Exportar y Mi formación.
+- Las hojas son dibujos: los archivos siguen en Yandex y no hay miniaturas reales.
+- Tablet: `uiMode="tab"`, clase `body.tab`, `isTab()`; menú fijo a la izquierda y «Más» solo con las pantallas extra. Quien entra desde una tablet pasa una vez a esta versión (`kz_tab1`); se cambia en el menú de usuario o en la portada.
+- De paso: las iniciales de jugadores sin foto no se veían (blanco sobre blanco) y la cabecera en ruso se salía 16 px a 1280.
+- Probado con datos inventados: 84/84 pantallas en 744, 1024 y 1366 (tablet), 360 y 390 (móvil) y 1280 (ordenador), y en/ru/kk en las de archivos. Falta: iPad e iPhone reales.
+
 ## 📱 v68 (publicada en `main` el 2026-12-26): repaso del móvil
 - Causa de «se van los botones» (reproducida en la v67): al cambiar de pestaña el contenido animado sobresalía por la derecha, la página se ensanchaba de 390 a 412 px y `#tabs` bajaba 48 px. Arreglo: `overflow-x:clip` en `html` y `body`. No quitarlo.
 - Zoom: en móvil todos los campos van a 16 px (con menos, el iPhone amplía al escribir). `viewport-fit=cover` y zonas seguras.
