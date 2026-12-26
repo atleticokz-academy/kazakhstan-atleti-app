@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 👥 v70 (rama `usuarios-panel-v70`, SIN publicar, 2026-12-26): panel de personas
+## 👥 v70 (publicada en `main` el 2026-12-26): panel de personas
 - Referencia: vídeo «usuarios interfaz» (Descargas). Una pastilla con las caras del equipo crece hasta ser un panel; el contenido se enfoca por orden y el botón pasa por «Guardando» y «Hecho» en verde.
 - Componente `pn*` (bloque «v70 · PANEL DE PERSONAS»): `pnPill` (pastilla), `pnOpen`/`pnShut` (panel), `pnH` (cambio de altura), `pnStag` (enfoque), `pnMenu` (áreas de una persona). Usos: `acceso` (Usuarios y permisos), `chat` y `grupo`.
 - El campo de accesos busca y, si el correo es nuevo, pide nombre y contraseña. Dirección ya no puede quitarse Dirección a sí misma; quitar un acceso y salir de un grupo piden una segunda pulsación.
