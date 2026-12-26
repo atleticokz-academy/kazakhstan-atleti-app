@@ -42,6 +42,13 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## 👥 v70 (rama `usuarios-panel-v70`, SIN publicar, 2026-12-26): panel de personas
+- Referencia: vídeo «usuarios interfaz» (Descargas). Una pastilla con las caras del equipo crece hasta ser un panel; el contenido se enfoca por orden y el botón pasa por «Guardando» y «Hecho» en verde.
+- Componente `pn*` (bloque «v70 · PANEL DE PERSONAS»): `pnPill` (pastilla), `pnOpen`/`pnShut` (panel), `pnH` (cambio de altura), `pnStag` (enfoque), `pnMenu` (áreas de una persona). Usos: `acceso` (Usuarios y permisos), `chat` y `grupo`.
+- El campo de accesos busca y, si el correo es nuevo, pide nombre y contraseña. Dirección ya no puede quitarse Dirección a sí misma; quitar un acceso y salir de un grupo piden una segunda pulsación.
+- El menú del perfil es el mismo (`acctMenu`) en móvil, tablet y ordenador. Las ventanas normales se abren desde el punto pulsado.
+- Probado con datos inventados: 84/84 pantallas en seis tamaños y los paneles en es/en/ru/kk. Falta: crear una cuenta real y verlo en iPhone/iPad.
+
 ## 🗂 v69 (publicada en `main` el 2026-12-26): archivos en abanico y versión tablet
 - Referencia: vídeo «ARCHIVOS INTERFAZ» (Descargas). Tarjeta blanca con tres hojas apiladas que se abren al pasar el ratón y botón «···». En táctil se abre la que queda en el centro de la pantalla y «···» está siempre visible.
 - Componente: `arcC` (tarjeta), `arcS` (hojas), `arcG` (rejilla), `arcMn` (menú «···», acciones en `ARC`), `arcPic`/`arcDoc` (dibujos por tipo). Está en Marketing (Contenido, Marca y día del calendario), Documentos de los jugadores (`jdFold` abre la carpeta), Sesiones tipo, Usar una plantilla, Exportar y Mi formación.
