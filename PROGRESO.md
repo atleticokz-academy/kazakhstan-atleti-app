@@ -1,6 +1,6 @@
 # PROGRESO · nota de relevo
 
-**Última actualización:** 2026-12-25 · **Por:** Claude Code
+**Última actualización:** 2026-12-26 · **Por:** Claude Code
 
 ## 🎯 Objetivo actual
 Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Marketing es interno: NO familias, matrículas ni CRM.
@@ -41,6 +41,14 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Enlaces** (Drive, YouTube, Forms…) en eventos y tareas: campo `links:[{n,u}]`.
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
+
+## 📱 v68 (rama `movil-v68`, SIN publicar): repaso del móvil
+- Causa de «se van los botones» (reproducida en la v67): al cambiar de pestaña el contenido animado sobresalía por la derecha, la página se ensanchaba de 390 a 412 px y `#tabs` bajaba 48 px. Arreglo: `overflow-x:clip` en `html` y `body`. No quitarlo.
+- Zoom: en móvil todos los campos van a 16 px (con menos, el iPhone amplía al escribir). `viewport-fit=cover` y zonas seguras.
+- Barra de abajo sin deslizar: con más de 5 áreas, 4 fijas y «Más» (`tbMas`, `masOpen`, `MASX`). `tbMas` va junto a `tabMark` porque hace falta en el primer dibujado; si se mueve más abajo, la app no carga datos.
+- `render` espera si hay un dedo en pantalla o la página se está deslizando, y conserva la posición (bloque «v68 · MÓVIL»).
+- Coordinación y Residencia usan `nv2` (4 botones y subpantallas), también en ordenador.
+- Probado con datos inventados: 8 usuarios, 390/360/1280 px, 4 idiomas, 84 comprobaciones. SIN probar en iPhone real.
 
 ## v65 (publicada en `main` el 2026-12-24)
 - v66 (publicada en `main` el 2026-12-24): aspecto formal. Letra IBM Plex Sans, marino/gris, rojo solo para acciones y avisos, esquinas de 4-8 px, sin degradados. Los emojis del código se pintan como iconos de línea (`EMI`/`emT` al final de `index.html`); añadir ahí los nuevos. Marketing conserva su portada.
