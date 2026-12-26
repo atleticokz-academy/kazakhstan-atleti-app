@@ -42,7 +42,7 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
-## 🗂 v69 (rama `archivos-tablet-v69`, SIN publicar, 2026-12-26): archivos en abanico y versión tablet
+## 🗂 v69 (publicada en `main` el 2026-12-26): archivos en abanico y versión tablet
 - Referencia: vídeo «ARCHIVOS INTERFAZ» (Descargas). Tarjeta blanca con tres hojas apiladas que se abren al pasar el ratón y botón «···». En táctil se abre la que queda en el centro de la pantalla y «···» está siempre visible.
 - Componente: `arcC` (tarjeta), `arcS` (hojas), `arcG` (rejilla), `arcMn` (menú «···», acciones en `ARC`), `arcPic`/`arcDoc` (dibujos por tipo). Está en Marketing (Contenido, Marca y día del calendario), Documentos de los jugadores (`jdFold` abre la carpeta), Sesiones tipo, Usar una plantilla, Exportar y Mi formación.
 - Las hojas son dibujos: los archivos siguen en Yandex y no hay miniaturas reales.
