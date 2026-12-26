@@ -42,6 +42,14 @@ Mejoras de Marketing hechas con Codex: publicadas en `main` (2026-11-16). Market
 - **Copia completa** (perfil de Dirección): JSON + Excel con una hoja por apartado.
 - Reglas: hay que pegar el `firestore.rules` del repo en Firebase (borrado de chat y marcas `_del`).
 
+## ✅ v71 (rama `tareas-tablero-v71`, SIN publicar): tablero de tareas
+- Referencia: vídeo «proceso de tareas interfaz» (Descargas). Coordinación › Semana › «Tareas del staff»: Por hacer / En curso / Hecho, por estado o por persona; se arrastra con ratón o manteniendo pulsado el dedo (230 ms).
+- Código: bloque «v71 · TABLERO DE TAREAS» (`tk*`). Datos en `coord/tk` (sin cambiar reglas). Los acuerdos de reuniones salen como tarjetas y se guardan en su reunión.
+- Coordinación y Dirección crean y mueven todo; el entrenador ve y mueve solo las suyas (límite en la app, no en las reglas). Médica, Marketing y las demás áreas no lo tienen: haría falta cambiar las reglas de Firebase.
+- También sale en Pendiente para ti, avisos, perfil, buscador y resumen semanal.
+- `tkMiasPend` va junto a `CX_KEYS` porque Inicio se dibuja antes. Las clases `.tkb`, `.tkc` y `.tkf` son de la biblioteca de ejercicios: no usarlas aquí. `render` espera mientras se arrastra o se escribe una tarea.
+- Probado con datos inventados: 86/86 pantallas en seis tamaños, 4 idiomas, ratón, dedo simulado y teclado. Falta: iPhone/iPad reales.
+
 ## 👥 v70 (publicada en `main` el 2026-12-26): panel de personas
 - Referencia: vídeo «usuarios interfaz» (Descargas). Una pastilla con las caras del equipo crece hasta ser un panel; el contenido se enfoca por orden y el botón pasa por «Guardando» y «Hecho» en verde.
 - Componente `pn*` (bloque «v70 · PANEL DE PERSONAS»): `pnPill` (pastilla), `pnOpen`/`pnShut` (panel), `pnH` (cambio de altura), `pnStag` (enfoque), `pnMenu` (áreas de una persona). Usos: `acceso` (Usuarios y permisos), `chat` y `grupo`.
